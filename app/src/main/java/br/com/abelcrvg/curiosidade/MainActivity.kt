@@ -1,1282 +1,1652 @@
 package br.com.abelcrvg.curiosidade
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.BookmarkBorder
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.WorkspacePremium
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import br.com.abelcrvg.curiosidade.billing.BillingManager
+import br.com.abelcrvg.curiosidade.billing.PremiumPlan
+import br.com.abelcrvg.curiosidade.billing.PremiumProduct
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
-private val Ink = Color(0xFF19213D)
-private val Green = Color(0xFF693EE8)
-private val Cream = Color(0xFFF6F4FF)
-private val Muted = Color(0xFF6D7185)
+private val Ink = Color(0xFF1A1F36)
+private val Purple = Color(0xFF6B4EFF)
+private val PurpleDark = Color(0xFF4A2FDB)
+private val Teal = Color(0xFF19B7A5)
+private val Cream = Color(0xFFF7F6FF)
 private val Paper = Color(0xFFFFFFFF)
-private val Gold = Color(0xFFFFB84A)
-
-private data class Topic(val name: String, val emoji: String, val description: String)
-private val topics = listOf(
-    Topic("Astronomia", "🌌", "Planetas, estrelas, galáxias e o Universo"),
-    Topic("Ciência", "🔬", "Descobertas, experiências e fenômenos naturais"),
-    Topic("Animais e natureza", "🐋", "Vida selvagem, ecossistemas e comportamento animal"),
-    Topic("História", "🏛️", "Civilizações, acontecimentos e personagens"),
-    Topic("Tecnologia", "🤖", "Invenções, inteligência artificial e futuro"),
-    Topic("Psicologia", "🧠", "Mente, memória, emoções e comportamento"),
-    Topic("Corpo humano", "🫀", "Anatomia, sentidos e funcionamento do corpo"),
-    Topic("Geografia e culturas", "🌍", "Países, povos, lugares e costumes"),
-    Topic("Física", "⚛️", "Energia, matéria, espaço e tempo"),
-    Topic("Oceanos", "🌊", "Mares, profundezas e vida marinha"),
-    Topic("Dinossauros e fósseis", "🦖", "Pré-história, evolução e paleontologia"),
-    Topic("Meio ambiente", "🌱", "Clima, conservação e sustentabilidade"),
-    Topic("Matemática", "➗", "Números, lógica e padrões"),
-    Topic("Filosofia", "💭", "Ideias, ética e grandes perguntas"),
-    Topic("Arqueologia", "🏺", "Vestígios, descobertas e sociedades antigas"),
-    Topic("Engenharia", "⚙️", "Como construímos, projetamos e resolvemos problemas")
-)
-
-private data class ArticleSection(val heading: String, val paragraphs: List<String>)
-private data class Article(
+private val Muted = Color(0xFF6E7286)
+private val Gold = Color(0xFFFFC766)
+private val SoftPurple = Color(0xFFEDE8FF)
+private val SoftTeal = Color(0xFFE2F8F4)
+data class Topic(val name: String, val emoji: String, val blurb: String)
+data class ArticleSection(val heading: String, val body: List<String>)
+data class Article(
     val id: Int,
     val title: String,
     val category: String,
-    val summary: String,
     val minutes: Int,
     val emoji: String,
-    val intro: String,
+    val hook: String,
     val sections: List<ArticleSection>,
-    val keyTakeaways: List<String>,
-    val source: String
+    val takeaways: List<String>,
+    val sources: List<String> = emptyList(),
+    val premium: Boolean = false
 )
-
-private val articles = listOf(
-    Article(
-        1, "Por que o polvo tem três corações?", "Animais e natureza",
-        "O polvo combina uma circulação incomum com sentidos sofisticados e uma inteligência surpreendente.",
-        7, "🐙",
-        "Os polvos pertencem ao grupo dos cefalópodes, que também inclui lulas e sépias. Seu corpo evoluiu para a vida marinha de uma maneira muito diferente da nossa: três corações, sangue azulado e braços capazes de explorar o ambiente com grande autonomia.",
-        listOf(
-            ArticleSection("Três corações, três tarefas", listOf(
-                "Dois corações chamados branquiais bombeiam o sangue em direção às brânquias. É nas brânquias que o oxigênio dissolvido na água passa para o sistema circulatório e parte do dióxido de carbono é eliminada.",
-                "O terceiro coração, conhecido como coração sistêmico, envia o sangue oxigenado para os órgãos e tecidos. Essa divisão permite que o sangue passe primeiro pela superfície respiratória e depois seja distribuído pelo corpo.",
-                "A circulação dos cefalópodes é diferente da circulação fechada dos mamíferos em vários detalhes. O sistema precisa funcionar em um animal que se move por espaços estreitos, muda de cor e textura e pode realizar movimentos rápidos para capturar presas ou escapar de predadores."
-            )),
-            ArticleSection("Por que o sangue é azul?", listOf(
-                "O sangue do polvo utiliza hemocianina para transportar oxigênio. Essa proteína contém cobre, ao contrário da hemoglobina humana, que utiliza ferro. Quando a hemocianina se liga ao oxigênio, sua química faz o sangue adquirir uma tonalidade azulada.",
-                "A hemocianina funciona bem nas condições ambientais em que muitos cefalópodes vivem, incluindo águas frias. Isso não significa que seja universalmente superior à hemoglobina: cada sistema tem vantagens e limitações relacionadas ao ambiente e à fisiologia do animal.",
-                "O sangue azul não é exclusivo dos polvos. Outros artrópodes e moluscos também utilizam hemocianina, embora a aparência e a concentração do pigmento variem entre espécies."
-            )),
-            ArticleSection("Nadar pode ser mais cansativo do que rastejar", listOf(
-                "Quando um polvo nada por propulsão a jato, expulsa água pela cavidade do manto e pelo sifão. É uma forma rápida de deslocamento, útil em fugas, mas pode exigir bastante energia.",
-                "Durante a natação, o coração sistêmico pode reduzir muito sua atividade. Esse é um dos fatores que ajudam a explicar por que muitos polvos preferem rastejar pelo fundo quando não precisam se deslocar rapidamente.",
-                "O comportamento varia entre espécies e situações. Um polvo que procura alimento, se esconde em uma fenda ou foge de um predador enfrenta exigências físicas diferentes."
-            )),
-            ArticleSection("Uma inteligência distribuída pelos braços", listOf(
-                "Os braços dos polvos têm grande quantidade de neurônios e receptores sensoriais. Eles podem tocar, explorar, agarrar e manipular objetos, enquanto o sistema nervoso central coordena o comportamento geral.",
-                "Essa organização não significa que cada braço tenha uma mente independente. Significa que parte do processamento sensorial e motor acontece localmente, permitindo respostas rápidas e movimentos complexos.",
-                "Experimentos e observações documentaram aprendizagem, exploração de objetos, resolução de problemas e comportamentos de escape. É importante, porém, não transformar resultados específicos em afirmações exageradas sobre consciência: a inteligência animal é estudada com métodos e limites próprios."
-            )),
-            ArticleSection("Camuflagem e sobrevivência", listOf(
-                "Muitas espécies conseguem alterar a cor e a aparência da pele usando estruturas especializadas, como cromatóforos, além de modificar a textura. Essas mudanças ajudam a se esconder, confundir predadores e, em alguns contextos, comunicar sinais.",
-                "A camuflagem depende do ambiente e da espécie. Um padrão eficaz sobre rochas pode ser inadequado sobre areia. Por isso, a capacidade de ajustar rapidamente a aparência é uma vantagem importante para um animal sem concha externa rígida."
-            ))
-        ),
-        listOf("Dois corações levam sangue às brânquias; o terceiro distribui sangue pelo corpo.", "A hemocianina, que contém cobre, contribui para a cor azulada do sangue.", "Os braços têm muitos neurônios e participam ativamente da exploração e do movimento.", "A natação por propulsão a jato pode ser energeticamente exigente."),
-        "Fontes para aprofundamento: Smithsonian Ocean; Monterey Bay Aquarium; literatura científica sobre fisiologia e comportamento dos cefalópodes."
-    ),
-    Article(
-        2, "Estamos olhando para o passado quando observamos as estrelas?", "Astronomia",
-        "A luz tem velocidade finita: observar objetos distantes é receber informações que partiram deles há muito tempo.",
-        9, "🌌",
-        "Olhar para o céu noturno é olhar para diferentes momentos da história do Universo. A luz não chega instantaneamente: mesmo viajando a cerca de 300 mil quilômetros por segundo no vácuo, ela precisa de tempo para cruzar distâncias astronômicas.",
-        listOf(
-            ArticleSection("A luz também precisa de tempo", listOf(
-                "Na vida cotidiana, a luz parece instantânea porque as distâncias são pequenas em comparação com sua velocidade. Em escala cósmica, essa impressão deixa de funcionar. A luz percorre aproximadamente 300 mil quilômetros a cada segundo, mas o espaço entre os astros é imenso.",
-                "A unidade ano-luz mede distância, não tempo: é a distância que a luz percorre em um ano. Ela equivale a cerca de 9,46 trilhões de quilômetros. A unidade facilita falar de estrelas e galáxias sem escrever números enormes.",
-                "Quando dizemos que uma estrela está a cem anos-luz, queremos dizer que a luz que chega até nós levou aproximadamente cem anos para atravessar o espaço entre ela e a Terra."
-            )),
-            ArticleSection("O exemplo mais próximo: o Sol", listOf(
-                "A luz do Sol leva cerca de oito minutos e vinte segundos para chegar à Terra. Portanto, a luz solar que vemos agora saiu da superfície do Sol pouco mais de oito minutos atrás.",
-                "Se o Sol mudasse de aparência de maneira instantânea, nós só observaríamos essa mudança depois que a informação luminosa chegasse até aqui. Isso não significa que o Sol esteja atrasado ou que a observação esteja errada: é uma consequência normal da velocidade finita da luz.",
-                "A luz refletida pela Lua chega à Terra em pouco mais de um segundo. Já a comunicação com sondas espaciais pode levar minutos ou horas, dependendo da distância, porque os sinais de rádio também viajam aproximadamente à velocidade da luz."
-            )),
-            ArticleSection("Estrelas, galáxias e tempo profundo", listOf(
-                "A luz de uma estrela a cem anos-luz mostra a estrela como era quando aquela luz começou a viagem. Durante esse intervalo, a estrela pode ter mudado. Em geral, não podemos saber o estado atual de um objeto distante apenas observando a luz antiga que acabou de chegar.",
-                "Quando telescópios observam galáxias a bilhões de anos-luz, recebem luz emitida em fases muito antigas da história cósmica. Isso permite estudar como as primeiras galáxias se formaram e como as estruturas do Universo evoluíram.",
-                "A expansão do Universo torna a interpretação das distâncias cosmológicas mais complexa: em escalas muito grandes, a distância atual de uma galáxia não é simplesmente igual à distância que a luz percorreu. Astrônomos usam modelos e medidas para relacionar o desvio para o vermelho, o tempo de viagem e a expansão do espaço."
-            )),
-            ArticleSection("Ver o passado não é o mesmo que prever o futuro", listOf(
-                "A astronomia fornece observações de eventos passados, não uma fotografia em tempo real de todo o cosmos. Cada objeto observado corresponde a uma época determinada pelo tempo de viagem da luz.",
-                "Isso é uma ferramenta científica poderosa. Ao comparar objetos em diferentes distâncias, pesquisadores conseguem estudar fases diferentes da evolução estelar e galáctica. É como ter registros de vários capítulos da história cósmica disponíveis ao mesmo tempo.",
-                "Há limites: a luz pode ser absorvida, desviada ou enfraquecida, e algumas regiões são difíceis de observar diretamente. Por isso, astrônomos combinam telescópios, diferentes comprimentos de onda, modelos físicos e medições independentes."
-            ))
-        ),
-        listOf("A luz do Sol leva cerca de 8 minutos e 20 segundos até a Terra.", "Ano-luz é uma unidade de distância, não de duração.", "Objetos muito distantes são vistos como eram quando a luz observada foi emitida.", "A expansão do Universo precisa ser considerada ao interpretar distâncias cosmológicas."),
-        "Fontes para aprofundamento: NASA; European Space Agency (ESA); materiais educativos sobre velocidade da luz, anos-luz e expansão do Universo."
-    ),
-    Article(
-        3, "Como os romanos transportavam água sem bombas elétricas?", "História",
-        "Aquedutos, gravidade e manutenção permitiram abastecer cidades muito antes da engenharia moderna.",
-        8, "🏛️",
-        "A engenharia hidráulica romana não dependia de eletricidade para conduzir água. Seus aquedutos aproveitavam diferenças de altura, canais cuidadosamente planejados e uma infraestrutura que precisava de inspeção e manutenção constantes.",
-        listOf(
-            ArticleSection("A força da gravidade", listOf(
-                "A maior parte dos aquedutos transportava água de uma fonte situada em altitude superior à cidade abastecida. Ao manter uma inclinação gradual, os engenheiros permitiam que a gravidade conduzisse a água ao longo do percurso.",
-                "O canal precisava ter uma queda adequada. Uma inclinação excessiva podia aumentar a velocidade e causar danos; uma inclinação insuficiente podia prejudicar o fluxo. A escolha do trajeto dependia do relevo, da qualidade da fonte e das necessidades da população.",
-                "A engenharia não consistia apenas em construir arcos monumentais. Era necessário reconhecer nascentes, medir alturas, escavar túneis, construir canais e proteger a água de contaminações e perdas."
-            )),
-            ArticleSection("Os aquedutos não eram todos pontes gigantes", listOf(
-                "A imagem popular dos aquedutos é a de grandes fileiras de arcos de pedra. Na realidade, muitos trechos percorriam o solo, passavam por túneis ou seguiam canais pouco visíveis. Os arcos eram úteis quando era preciso atravessar vales ou manter o canal em determinada altura.",
-                "Construir uma estrutura elevada exigia materiais, mão de obra e planejamento. Por isso, os engenheiros preferiam adaptar o caminho ao terreno sempre que fosse possível, em vez de elevar todo o percurso.",
-                "A água podia ser conduzida até reservatórios e distribuída a fontes públicas, termas e outros pontos. O acesso variava conforme a cidade, a época, a posição social e as regras locais."
-            )),
-            ArticleSection("Planejamento, manutenção e administração", listOf(
-                "Um aqueduto não funcionava para sempre sem cuidados. Sedimentos podiam se acumular, paredes precisavam de reparos e vazamentos reduziam a quantidade de água entregue. A manutenção era parte essencial da infraestrutura.",
-                "A distribuição também dependia de decisões administrativas: quem recebia água, para quais usos e em quais quantidades eram questões práticas e políticas. O abastecimento público estava ligado à saúde, à vida urbana e à demonstração de poder das autoridades.",
-                "A tecnologia romana reuniu conhecimentos anteriores e soluções locais. Não se deve imaginar um único sistema idêntico em todo o Império: as estruturas variavam conforme a geografia, os recursos e o tamanho das cidades."
-            )),
-            ArticleSection("O que podemos aprender com essa engenharia?", listOf(
-                "O princípio básico continua presente em sistemas hidráulicos modernos: a diferença de pressão e de altura pode mover fluidos sem uma bomba elétrica em cada trecho. Hoje, redes de água também combinam gravidade, bombas, reservatórios, válvulas e controle de qualidade.",
-                "Os aquedutos demonstram que uma infraestrutura durável depende tanto do projeto quanto da operação. Materiais resistentes não substituem inspeção, limpeza, gestão e planejamento de longo prazo."
-            ))
-        ),
-        listOf("A gravidade era o principal motor de muitos aquedutos.", "Grande parte dos canais era subterrânea ou seguia o terreno; nem tudo era uma ponte de arcos.", "Manutenção e administração eram tão importantes quanto a construção.", "O sistema variava entre cidades e épocas."),
-        "Fontes para aprofundamento: Encyclopaedia Britannica; materiais arqueológicos sobre aquedutos romanos e abastecimento urbano na Antiguidade."
-    ),
-    Article(
-        4, "Por que sentimos que já vivemos uma situação?", "Psicologia",
-        "O déjà-vu é uma sensação de familiaridade que pode ocorrer mesmo quando não recuperamos uma lembrança correspondente.",
-        7, "🧠",
-        "Déjà-vu é uma expressão francesa que significa aproximadamente “já visto”. A pessoa reconhece uma situação como familiar, embora saiba que ela provavelmente está acontecendo pela primeira vez. A experiência é comum, mas seus mecanismos ainda são investigados.",
-        listOf(
-            ArticleSection("Familiaridade não é a mesma coisa que lembrança", listOf(
-                "A memória não funciona como uma gravação de vídeo perfeita. O cérebro combina informações sensoriais, conhecimentos anteriores, contexto e pistas para reconhecer lugares, pessoas e acontecimentos.",
-                "Uma distinção importante na pesquisa da memória é entre sentir familiaridade e recuperar detalhes específicos de uma experiência. Podemos achar um rosto conhecido sem conseguir lembrar onde o vimos; o déjà-vu pode envolver uma sensação de familiaridade sem uma lembrança que a explique.",
-                "Uma hipótese científica propõe que o fenômeno aconteça quando processos de familiaridade e de recuperação de memória não coincidem perfeitamente. Essa hipótese é útil, mas não explica necessariamente todos os episódios."
-            )),
-            ArticleSection("O contexto pode contribuir", listOf(
-                "Uma cena atual pode compartilhar a organização espacial ou alguns detalhes com uma experiência anterior, mesmo que não percebamos conscientemente a semelhança. A sensação resultante pode ser de que já estivemos naquele lugar.",
-                "Cansaço, estresse e atenção dividida são mencionados em relatos de algumas pessoas, mas isso não significa que sejam causas universais ou comprovadas em todos os casos. Experiências subjetivas são difíceis de reproduzir em laboratório.",
-                "Pesquisadores investigam o déjà-vu com relatos, tarefas experimentais e estudos sobre memória. Como o episódio costuma ser breve e inesperado, medir o fenômeno de maneira controlada é um desafio."
-            )),
-            ArticleSection("Quando é apenas uma experiência ocasional?", listOf(
-                "Um episódio breve e isolado costuma ser uma experiência comum. Por si só, o déjà-vu não permite concluir que uma pessoa tenha um transtorno, nem comprova explicações sobrenaturais ou a existência de lembranças de vidas passadas.",
-                "O contexto clínico é importante. Episódios muito frequentes ou acompanhados de confusão, alteração da consciência, movimentos involuntários ou outros sintomas neurológicos merecem avaliação profissional, pois algumas condições neurológicas podem produzir sensações de familiaridade intensa."
-            )),
-            ArticleSection("O que a ciência ainda não sabe", listOf(
-                "Não existe uma explicação única que dê conta de todos os relatos. O termo é usado para experiências que podem não ser idênticas entre si, e diferentes mecanismos podem contribuir para episódios diferentes.",
-                "A melhor atitude científica é distinguir observação de interpretação. Sentir que uma situação é familiar é um relato real da experiência subjetiva; afirmar exatamente por que aconteceu exige evidências adicionais."
-            ))
-        ),
-        listOf("Déjà-vu descreve uma sensação de familiaridade, não uma prova de que o evento já ocorreu.", "Memória e familiaridade são processos relacionados, mas não idênticos.", "As explicações científicas ainda estão em estudo.", "Sintomas neurológicos associados ou episódios frequentes justificam avaliação profissional."),
-        "Fontes para aprofundamento: Cleveland Clinic; revisões científicas sobre memória, familiaridade e déjà-vu."
-    ),
-    Article(
-        5, "Por que o céu é azul durante o dia?", "Ciência",
-        "A atmosfera espalha diferentes cores da luz solar de maneiras diferentes, fazendo o azul chegar aos nossos olhos de muitas direções.",
-        6, "🌤️",
-        "A luz solar parece branca, mas contém uma faixa de cores. Quando atravessa a atmosfera terrestre, interage com moléculas de gases e pequenas partículas. Esse processo altera a direção de parte da luz e explica por que o céu tem aparência azul em condições comuns.",
-        listOf(
-            ArticleSection("A luz branca contém muitas cores", listOf(
-                "A luz visível inclui diferentes comprimentos de onda. Em termos simplificados, a luz violeta e azul tem comprimentos de onda menores, enquanto a luz laranja e vermelha tem comprimentos de onda maiores.",
-                "Um prisma pode separar a luz branca em cores porque cada comprimento de onda se comporta de maneira um pouco diferente ao atravessar o material. A luz do Sol não é uma única cor: é uma mistura de diferentes comprimentos de onda."
-            )),
-            ArticleSection("O espalhamento de Rayleigh", listOf(
-                "As moléculas do ar são muito menores do que os comprimentos de onda da luz visível. Elas espalham a luz de comprimentos de onda mais curtos com mais intensidade do que a luz de comprimentos de onda longos. Esse processo é conhecido como espalhamento de Rayleigh.",
-                "Como a luz azul é espalhada com maior intensidade do que a vermelha, ela chega aos nossos olhos a partir de muitas direções do céu. É por isso que não vemos apenas um feixe brilhante vindo diretamente do Sol: vemos a luz espalhada pela atmosfera ao redor.",
-                "A explicação não é simplesmente que o ar “é azul”. O efeito surge da interação entre a luz que chega, as moléculas atmosféricas e a maneira como nossos olhos respondem às cores."
-            )),
-            ArticleSection("Por que o céu não parece violeta?", listOf(
-                "A luz violeta também sofre espalhamento intenso. Porém, o espectro da luz solar, a absorção de parte da radiação na atmosfera e a sensibilidade do sistema visual humano contribuem para que a percepção geral do céu seja predominantemente azul.",
-                "A percepção de cor não depende apenas da física da luz. Ela também depende dos receptores da retina e do processamento feito pelo sistema visual. Por isso, a cor percebida resulta de um encontro entre fenômeno físico e biologia."
-            )),
-            ArticleSection("Por que o pôr do sol costuma ser alaranjado?", listOf(
-                "Quando o Sol está próximo do horizonte, sua luz atravessa uma camada maior de atmosfera antes de chegar diretamente aos nossos olhos. Ao longo desse caminho, mais luz azul é espalhada para outras direções.",
-                "A luz direta que resta tende a apresentar maior proporção de tons amarelos, laranjas e vermelhos. Poeira, fumaça, gotículas e outras partículas podem modificar bastante as cores, tornando alguns pores do sol mais intensos do que outros.",
-                "Nuvens podem refletir a luz avermelhada do Sol baixo no horizonte. As cores exatas dependem das condições atmosféricas, da quantidade de partículas e da geometria entre o Sol, as nuvens e o observador."
-            ))
-        ),
-        listOf("A luz solar é uma mistura de comprimentos de onda.", "Moléculas do ar espalham comprimentos de onda curtos com mais intensidade.", "A percepção azul também depende da resposta do olho humano.", "O pôr do sol muda de cor porque a luz atravessa uma camada maior da atmosfera."),
-        "Fontes para aprofundamento: NASA Space Place; materiais educativos de física atmosférica e óptica."
-    ),
-    Article(
-        6, "Por que o cérebro precisa dormir?", "Corpo humano",
-        "O sono participa da memória, da atenção, da regulação emocional e de muitos processos de manutenção do organismo.",
-        8, "🌙",
-        "Dormir não é simplesmente desligar o cérebro. Durante o sono, a atividade cerebral muda de forma organizada e passa por diferentes estágios. O descanso adequado ajuda a manter o funcionamento físico e mental, embora a necessidade individual varie conforme a idade e outros fatores.",
-        listOf(
-            ArticleSection("O sono acontece em ciclos", listOf(
-                "Ao longo da noite, passamos por estágios de sono não REM e sono REM. Esses estágios apresentam padrões diferentes de atividade cerebral, movimento dos olhos, tônus muscular e resposta a estímulos.",
-                "Os ciclos se repetem, mas não são cópias exatas uns dos outros. A proporção de cada estágio pode mudar durante a noite, e fatores como idade, rotina, ambiente, medicamentos e condições de saúde influenciam o sono."
-            )),
-            ArticleSection("Memória e aprendizagem", listOf(
-                "O sono está relacionado à consolidação de diferentes tipos de memória. Isso significa que o cérebro pode reorganizar e estabilizar informações aprendidas durante o dia, embora os mecanismos variem conforme o tipo de memória e o estágio do sono.",
-                "Dormir pouco pode prejudicar a atenção, a velocidade de resposta, o raciocínio e a capacidade de aprender novas informações. Estudar por mais horas sacrificando repetidamente o sono pode, portanto, comprometer parte do benefício do estudo."
-            )),
-            ArticleSection("Emoções e tomada de decisões", listOf(
-                "A privação de sono pode tornar mais difícil regular emoções, lidar com frustrações e avaliar riscos. Em tarefas complexas, a pessoa também pode ter mais dificuldade para manter a concentração e perceber os próprios erros.",
-                "Os efeitos variam de pessoa para pessoa e dependem da duração e da qualidade do sono. Uma noite ruim não produz necessariamente o mesmo efeito em todos, mas a falta de sono recorrente pode afetar a saúde e a rotina."
-            )),
-            ArticleSection("O relógio biológico e a luz", listOf(
-                "O corpo usa um sistema circadiano para organizar processos ao longo de aproximadamente 24 horas. A luz é uma das pistas ambientais mais importantes para sincronizar esse relógio, junto com horários de atividade, refeições e outros sinais.",
-                "Horários relativamente regulares e um ambiente adequado podem ajudar a manter o ciclo sono-vigília. Trabalhos noturnos, mudanças frequentes de horário e exposição à luz em momentos biologicamente inadequados podem dificultar o descanso."
-            )),
-            ArticleSection("Quanto sono é suficiente?", listOf(
-                "As necessidades variam conforme a idade e as características individuais. Para a maioria dos adultos, recomendações de saúde pública indicam pelo menos sete horas de sono por noite, mas duração, regularidade e qualidade também importam.",
-                "Ronco intenso, pausas respiratórias observadas, sonolência excessiva durante o dia ou dificuldade persistente para dormir são motivos para buscar orientação profissional. Este artigo é informativo e não substitui uma avaliação individual."
-            ))
-        ),
-        listOf("O sono tem estágios diferentes que se alternam durante a noite.", "Dormir ajuda a aprendizagem e está relacionado à consolidação da memória.", "A falta de sono pode afetar atenção e regulação emocional.", "Adultos geralmente precisam de pelo menos sete horas, mas necessidades individuais variam."),
-        "Fontes para aprofundamento: Centers for Disease Control and Prevention (CDC); National Institutes of Health (NIH); materiais sobre sono e ritmos circadianos."
-    ),
-    Article(
-        7, "Como as abelhas indicam onde há alimento?", "Animais e natureza",
-        "A dança das abelhas é uma forma de comunicação que transmite informações sobre a localização de recursos.",
-        8, "🐝",
-        "Uma colmeia depende de milhares de decisões coordenadas. Abelhas campeiras deixam a colônia em busca de néctar, pólen, água e resinas; quando encontram recursos, precisam transmitir informações úteis às outras trabalhadoras. Em determinadas espécies, a dança é uma das ferramentas dessa comunicação.",
-        listOf(
-            ArticleSection("A dança em forma de oito", listOf(
-                "Em abelhas melíferas, a dança do requebrado pode incluir uma sequência em que a abelha se move em linha, balança o abdômen e retorna por uma curva, formando um padrão semelhante a um oito. A duração e a orientação do trecho central ajudam a codificar informações sobre o recurso encontrado.",
-                "A dança não é uma linguagem humana em miniatura. É um sistema de sinais evoluído, com regras próprias, que outras abelhas conseguem interpretar junto de cheiros, sons, contato físico e informações do ambiente.",
-                "Nem todas as abelhas sem ferrão usam exatamente o mesmo sistema de comunicação. A diversidade de espécies significa que não devemos generalizar um comportamento observado em abelhas melíferas para todos os grupos."
-            )),
-            ArticleSection("Direção e distância", listOf(
-                "Na dança de abelhas melíferas, a orientação do trecho de requebrado em relação à vertical do favo se relaciona com o ângulo entre a fonte de alimento e a direção do Sol. A abelha que observa a dança pode usar essa informação como uma indicação de rumo.",
-                "A duração e outras características do movimento podem indicar aproximadamente a distância. A precisão depende da espécie, da experiência da abelha, das condições do ambiente e da qualidade do recurso; não se trata de coordenadas exatas como as de um mapa digital.",
-                "Como a posição aparente do Sol muda ao longo do dia, as abelhas também precisam integrar referências temporais e visuais. A comunicação funciona dentro de um conjunto de capacidades sensoriais e comportamentais."
-            )),
-            ArticleSection("Cheiro, memória e escolha coletiva", listOf(
-                "Além do movimento, o odor associado às flores pode ajudar as campeiras a reconhecer o tipo de recurso procurado. A informação visual da dança e as pistas químicas se complementam, reduzindo a chance de a colônia depender de um único sinal.",
-                "As abelhas não obedecem mecanicamente a uma única dançarina. Várias exploradoras podem encontrar recursos diferentes, e as condições da paisagem mudam. A atividade coletiva emerge da interação entre muitas decisões individuais e o ambiente.",
-                "A dança também é um exemplo importante para a ciência do comportamento: pesquisadores conseguem alterar experimentalmente pistas e observar como outras abelhas respondem, testando hipóteses sobre a forma como a informação é codificada."
-            )),
-            ArticleSection("Por que essa comunicação importa?", listOf(
-                "Encontrar alimento pode ser caro em energia e tempo. Uma indicação confiável permite que outras campeiras visitem áreas promissoras sem repetir toda a busca às cegas.",
-                "A eficiência depende do contexto ecológico. A disponibilidade de flores, a distância até os recursos, o clima e a competição com outros polinizadores influenciam o valor de uma descoberta.",
-                "A dança mostra como a comunicação animal pode ser sofisticada sem usar palavras. Ela também reforça a importância de preservar habitats diversos, porque a colônia precisa de recursos florais ao longo do tempo."
-            ))
-        ),
-        listOf("A dança do requebrado pode transmitir pistas sobre direção e distância.", "Cheiros e outros sinais complementam os movimentos.", "Nem todas as espécies de abelhas usam o mesmo sistema.", "A comunicação ajuda a colônia a explorar recursos de forma eficiente."),
-        "Fontes para aprofundamento: Smithsonian National Zoo; materiais da University of California sobre comunicação de abelhas; revisões científicas sobre dança de recrutamento em Apis mellifera."
-    ),
-    Article(
-        8, "O que realmente acontece perto de um buraco negro?", "Astronomia",
-        "A gravidade extrema altera trajetórias, o tempo observado e o destino da matéria que se aproxima demais.",
-        10, "🪐",
-        "Buracos negros são regiões em que a gravidade é tão intensa que, dentro de uma fronteira chamada horizonte de eventos, nada consegue escapar para o exterior, nem mesmo a luz. Eles não são aspiradores cósmicos que sugam automaticamente tudo ao redor: a influência gravitacional depende da massa e da distância, como ocorre com outros objetos.",
-        listOf(
-            ArticleSection("Como um buraco negro se forma", listOf(
-                "Alguns buracos negros se formam quando o núcleo de uma estrela muito massiva deixa de sustentar a pressão necessária contra a gravidade. O resultado depende da massa inicial, da perda de matéria e de outros processos durante a evolução estelar.",
-                "Existem também buracos negros supermassivos nos centros de muitas galáxias, incluindo a Via Láctea. A origem e o crescimento desses objetos envolvem questões ainda estudadas, como a formação de sementes iniciais, fusões e acreção de matéria ao longo de bilhões de anos.",
-                "Não é correto afirmar que toda estrela termina como um buraco negro. Muitas estrelas deixam remanescentes como anãs brancas ou estrelas de nêutrons; a formação de um buraco negro exige condições específicas."
-            )),
-            ArticleSection("O horizonte de eventos", listOf(
-                "O horizonte de eventos é uma fronteira causal: depois de cruzá-la para dentro, nenhuma trajetória futura pode levar um sinal de volta a um observador distante. Ele não é necessariamente uma superfície sólida e não funciona como uma casca material.",
-                "Para um buraco negro simples e sem rotação, o tamanho característico do horizonte cresce com a massa. Isso significa que buracos negros mais massivos podem ter horizontes maiores, embora a densidade média calculada dentro desse raio não se comporte como a intuição cotidiana sugere.",
-                "O que ocorre no interior exige a relatividade geral e provavelmente uma teoria mais completa que inclua efeitos quânticos. As equações clássicas indicam regiões onde a descrição matemática deixa de ser suficiente, e não temos observações diretas de tudo o que se passa lá dentro."
-            )),
-            ArticleSection("Disco de acreção e jatos", listOf(
-                "O material que cai em direção a um buraco negro normalmente possui movimento lateral. Em vez de cair em linha reta, pode formar um disco de acreção, no qual gás e poeira orbitam, colidem e aquecem enquanto perdem energia e momento angular.",
-                "O disco pode emitir radiação intensa, especialmente quando a matéria atinge temperaturas muito elevadas. Em alguns sistemas, campos magnéticos e processos ligados à rotação ajudam a produzir jatos de partículas que viajam a velocidades próximas à da luz.",
-                "A radiação observada frequentemente vem do material ao redor do buraco negro, não do interior do horizonte. É por isso que certos buracos negros podem ser detectados indiretamente mesmo quando a região central não emite luz que consiga escapar."
-            )),
-            ArticleSection("O tempo e a observação", listOf(
-                "Na relatividade geral, a gravidade está relacionada à geometria do espaço-tempo. Para um observador distante, sinais emitidos perto do horizonte podem chegar cada vez mais enfraquecidos e com maior desvio para o vermelho, tornando a região difícil de observar.",
-                "Isso não deve ser interpretado como se uma pessoa que cai necessariamente percebesse o próprio relógio parar no horizonte. A descrição depende do observador e das coordenadas usadas; para um buraco negro suficientemente grande, cruzar o horizonte não precisa produzir uma sensação local especial naquele instante.",
-                "Astrônomos estudam esses objetos por meio do movimento de estrelas e gás, da radiação emitida pela matéria aquecida, de ondas gravitacionais produzidas por fusões e de imagens da região próxima ao horizonte obtidas por redes de radiotelescópios."
-            )),
-            ArticleSection("Eles são perigosos para tudo ao redor?", listOf(
-                "A grandes distâncias, um buraco negro exerce gravidade como qualquer objeto com a mesma massa. Se o Sol fosse substituído, hipoteticamente, por um buraco negro com a mesma massa, os planetas não seriam automaticamente sugados; a órbita terrestre continuaria aproximadamente a mesma, embora a Terra perdesse a luz e o calor solares.",
-                "O perigo cresce quando a aproximação é extrema, devido às forças de maré, à radiação do material em acreção e às condições locais. O ambiente de cada buraco negro é diferente, e muitos não estão consumindo matéria em ritmo elevado.",
-                "Buracos negros são laboratórios naturais para testar teorias físicas em condições extremas. Apesar dos avanços observacionais, várias perguntas permanecem abertas, especialmente sobre a relação entre gravidade e mecânica quântica."
-            ))
-        ),
-        listOf("O horizonte de eventos é a fronteira a partir da qual não há retorno para sinais enviados ao exterior.", "Buracos negros não sugam automaticamente objetos distantes.", "A matéria ao redor pode formar um disco quente e emitir radiação.", "Ondas gravitacionais e movimentos estelares ajudam a estudá-los."),
-        "Fontes para aprofundamento: NASA; Event Horizon Telescope; European Southern Observatory (ESO); materiais de relatividade geral e ondas gravitacionais."
-    ),
-    Article(
-        9, "Por que a água do mar é salgada?", "Oceanos",
-        "Sais dissolvidos chegam ao oceano por processos geológicos, enquanto a água circula pelo planeta.",
-        8, "🌊",
-        "A água do mar contém uma mistura de sais dissolvidos, principalmente íons de sódio e cloreto. A salinidade não surgiu de uma única fonte ou em um único momento: ela resulta de processos geológicos, químicos e hidrológicos que atuam em escalas de tempo muito longas.",
-        listOf(
-            ArticleSection("O papel das rochas e dos rios", listOf(
-                "A água da chuva interage com a atmosfera e com as rochas. Ao longo do tempo, o intemperismo químico libera íons minerais que podem ser transportados por córregos e rios até o oceano.",
-                "Os rios levam diversos elementos dissolvidos, mas a composição não é igual em todos os lugares. Ela depende das rochas da região, do clima, da vegetação, do solo e do tempo que a água permanece em contato com os materiais.",
-                "O oceano recebe sais por mais de um caminho. A erosão continental é importante, mas processos hidrotermais no fundo do mar, reações entre água e rochas e outras fontes também participam do balanço químico global."
-            )),
-            ArticleSection("Por que o sal não desaparece quando a água evapora?", listOf(
-                "Quando a água do mar evapora, as moléculas de água passam para a atmosfera, mas a maior parte dos sais dissolvidos permanece no oceano. Depois, a água retorna por precipitação e escoamento, enquanto muitos íons continuam dissolvidos.",
-                "Esse ciclo contribui para concentrar sais ao longo do tempo, mas não significa que a salinidade aumente sem limite. Minerais também são removidos por processos como precipitação química, formação de sedimentos, interação com a crosta oceânica e incorporação em organismos.",
-                "A salinidade média dos oceanos resulta de um equilíbrio dinâmico entre entradas e saídas. O tempo de permanência de cada íon varia bastante: alguns são removidos ou reciclados mais rapidamente do que outros."
-            )),
-            ArticleSection("Todos os mares têm a mesma salinidade?", listOf(
-                "Não. Evaporação intensa tende a elevar a salinidade quando não é compensada por chuva ou entrada de água doce. Regiões com muita precipitação, degelo ou descarga de rios podem apresentar salinidade menor, sobretudo perto da superfície.",
-                "Em mares parcialmente isolados, a circulação com o oceano aberto também faz diferença. O Mar Vermelho, por exemplo, apresenta salinidade relativamente elevada em parte por causa da forte evaporação e do balanço entre entrada e saída de água.",
-                "A salinidade influencia a densidade da água e, junto com a temperatura, participa da circulação oceânica. Essa circulação redistribui calor e nutrientes e afeta o clima, os ecossistemas e as condições de vida marinha."
-            )),
-            ArticleSection("Salinidade e vida marinha", listOf(
-                "Os organismos precisam lidar com diferenças entre a concentração de sais dentro do corpo e no ambiente. Muitos animais marinhos possuem mecanismos de osmorregulação para equilibrar água e íons; as estratégias variam entre peixes, invertebrados, algas e outros seres vivos.",
-                "Mudanças rápidas de salinidade podem causar estresse em espécies adaptadas a condições mais estáveis. Estuários, onde água doce e salgada se misturam, abrigam espécies que toleram variações e funcionam como importantes áreas de alimentação e reprodução.",
-                "Entender a salinidade ajuda a interpretar a circulação oceânica, a distribuição de espécies e as consequências de alterações no ciclo da água. É um exemplo de como química, geologia, física e biologia se conectam."
-            ))
-        ),
-        listOf("Rios transportam íons liberados pelo intemperismo das rochas.", "A evaporação remove água, mas deixa a maior parte dos sais no oceano.", "A salinidade varia com evaporação, chuva, degelo e circulação.", "Salinidade e temperatura afetam a densidade e a circulação oceânica."),
-        "Fontes para aprofundamento: NOAA Ocean Service; Woods Hole Oceanographic Institution; materiais de oceanografia química."
-    ),
-    Article(
-        10, "Como o Wi-Fi leva dados pelo ar?", "Tecnologia",
-        "Roteadores e aparelhos trocam informações usando ondas de rádio, protocolos e mecanismos para reduzir interferências.",
-        9, "📶",
-        "Wi-Fi é uma família de tecnologias de rede sem fio que permite que celulares, computadores e outros dispositivos troquem dados com um ponto de acesso. As informações são codificadas em sinais de rádio, enviados e recebidos por antenas, sem que seja necessário um cabo entre cada aparelho e o roteador.",
-        listOf(
-            ArticleSection("Os dados viram sinais de rádio", listOf(
-                "Quando você abre uma página, o aparelho divide as informações em unidades de dados e as prepara segundo protocolos de rede. A camada física representa esses dados por sinais de rádio que variam de maneira controlada.",
-                "As redes Wi-Fi usam bandas de frequência autorizadas, incluindo 2,4 GHz, 5 GHz e, em equipamentos compatíveis e regiões onde disponível, 6 GHz. Cada banda tem características diferentes de alcance, capacidade e sensibilidade a obstáculos e interferências.",
-                "A frequência, sozinha, não determina toda a velocidade. A largura do canal, o padrão Wi-Fi, o número de antenas, a qualidade do sinal, a quantidade de aparelhos conectados e a capacidade da conexão com a internet também influenciam o desempenho."
-            )),
-            ArticleSection("Como o roteador e o aparelho se entendem", listOf(
-                "O ponto de acesso anuncia a rede e os dispositivos realizam procedimentos para se associar a ela. Depois da autenticação e da configuração de rede, os aparelhos podem enviar quadros de dados, respeitando as regras de acesso ao meio compartilhado.",
-                "Como vários aparelhos podem transmitir na mesma área, o Wi-Fi precisa coordenar o uso do canal e lidar com colisões, ruído e retransmissões. Quando um quadro não chega corretamente, protocolos podem solicitar seu envio novamente.",
-                "A comunicação é bidirecional: o celular não apenas recebe dados do roteador, como também transmite solicitações, confirmações e informações de controle. Uma conexão boa depende tanto do caminho de ida quanto do de volta."
-            )),
-            ArticleSection("Por que paredes e distância afetam o sinal?", listOf(
-                "As ondas de rádio podem ser absorvidas, refletidas ou espalhadas por paredes, móveis, água e outros materiais. A perda depende da composição e da espessura dos obstáculos, da frequência utilizada e da geometria do ambiente.",
-                "A distância também importa: à medida que a onda se propaga, a energia recebida tende a diminuir. Em apartamentos e casas, posicionar o roteador em local aberto e relativamente central pode melhorar a cobertura, embora a planta e os materiais da construção tenham grande influência.",
-                "Uma rede que mostra sinal forte ainda pode estar lenta se o canal estiver congestionado, se o roteador estiver sobrecarregado ou se a conexão com a operadora apresentar problemas. Barras de sinal não são uma medida direta de velocidade da internet."
-            )),
-            ArticleSection("Segurança: senha não é detalhe", listOf(
-                "A proteção da rede ajuda a impedir que pessoas não autorizadas se conectem e reduz a exposição de dados. É recomendável usar mecanismos modernos de segurança compatíveis com os dispositivos, uma senha longa e exclusiva e firmware atualizado no roteador.",
-                "A criptografia Wi-Fi protege o enlace sem fio, mas não substitui todas as outras camadas de segurança. Serviços HTTPS, atualizações, autenticação robusta e cuidado com páginas falsas continuam importantes.",
-                "Redes públicas podem ter configurações e riscos variados. Evite presumir que uma rede é confiável apenas por ter um nome conhecido; confira o ponto de acesso e mantenha os mecanismos de proteção do aparelho ativos."
-            )),
-            ArticleSection("Wi-Fi não é a mesma coisa que internet", listOf(
-                "Wi-Fi é o enlace local entre o dispositivo e o ponto de acesso. A internet é uma rede global de redes que pode ser alcançada por meio do roteador e da conexão contratada. É possível estar conectado ao Wi-Fi e, mesmo assim, ficar sem internet se a ligação externa falhar.",
-                "Um teste de velocidade mede uma combinação de fatores: a capacidade da conexão externa, o desempenho do aparelho, a qualidade do enlace sem fio e as condições do servidor de teste. Para diagnosticar problemas, compare resultados perto do roteador e por cabo, se possível.",
-                "Essa distinção ajuda a evitar conclusões precipitadas. Se um computador tem velocidade muito menor que um celular na mesma rede, a causa pode estar no adaptador, no driver, na banda utilizada, na posição ou em configurações do próprio computador."
-            ))
-        ),
-        listOf("Wi-Fi usa ondas de rádio para transportar dados codificados.", "Bandas diferentes equilibram alcance, interferência e capacidade.", "Sinal forte não garante internet rápida.", "Wi-Fi é a conexão local; internet é a rede externa acessada pelo roteador."),
-        "Fontes para aprofundamento: Wi-Fi Alliance; IEEE 802.11; materiais educativos da Cisco sobre redes sem fio e segurança."
-    )
+data class QuizQuestion(val prompt: String, val options: List<String>, val answer: String)
+data class Profile(
+    val name: String = "",
+    val interests: Set<String> = emptySet(),
+    val premium: Boolean = false,
+    val onboardingDone: Boolean = false
 )
-
-private data class LocalProfile(val name: String, val email: String, val interests: Set<String>)
-
-private data class LearningState(
-    val completedArticles: Set<String> = emptySet(),
-    val completedQuizzes: Set<String> = emptySet(),
-    val currentStreak: Int = 0,
-    val lastActivityDate: String = "",
+data class Progress(
+    val read: Set<String> = emptySet(),
+    val quizDone: Set<String> = emptySet(),
+    val saved: Set<String> = emptySet(),
+    val streak: Int = 0,
+    val lastDay: String = "",
+    val activeDays: Set<String> = emptySet(),
     val dailyPoints: Int = 0,
-    val dailyPointsDate: String = ""
+    val pointsDay: String = ""
 )
 
 private fun todayKey(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
-
-private fun previousDayKey(key: String): String {
-    return try {
-        val format = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-        val date = format.parse(key) ?: return ""
-        val calendar = Calendar.getInstance().apply { time = date; add(Calendar.DAY_OF_YEAR, -1) }
-        format.format(calendar.time)
-    } catch (_: Exception) { "" }
+private fun yesterdayKey(): String {
+    val cal = Calendar.getInstance(); cal.add(Calendar.DAY_OF_YEAR, -1)
+    return SimpleDateFormat("yyyy-MM-dd", Locale.US).format(cal.time)
 }
 
+private fun recordActivity(progress: Progress, today: String = todayKey(), yesterday: String = yesterdayKey()): Progress {
+    val streak = when {
+        progress.lastDay == today -> progress.streak.coerceAtLeast(1)
+        progress.lastDay == yesterday -> progress.streak.coerceAtLeast(0) + 1
+        else -> 1
+    }
+    return progress.copy(
+        activeDays = progress.activeDays + today,
+        streak = streak,
+        lastDay = today
+    )
+}
+
+data class DayMark(val key: String, val label: String, val active: Boolean, val today: Boolean)
+
+private fun lastSevenDays(progress: Progress): List<DayMark> {
+    val dayFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+    val labelFormat = SimpleDateFormat("EEEEEE", Locale("pt", "BR"))
+    val calendar = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -6) }
+    val today = todayKey()
+    return (0..6).map {
+        val key = dayFormat.format(calendar.time)
+        val label = labelFormat.format(calendar.time)
+            .replace(".", "")
+            .take(3)
+            .replaceFirstChar { it.uppercaseChar() }
+        val mark = DayMark(key, label, key in progress.activeDays, key == today)
+        calendar.add(Calendar.DAY_OF_YEAR, 1)
+        mark
+    }
+}
+
+private fun articleOfTheDay(premium: Boolean): Article {
+    val pool = if (premium) articles else articles.filter { !it.premium }
+    val day = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
+    return pool[Math.floorMod(day, pool.size)]
+}
+
+private const val TERMS_URL = "https://github.com/abelcrvg/Curiosidade-app/blob/main/docs/terms.md"
+private const val PRIVACY_URL = "https://github.com/abelcrvg/Curiosidade-app/blob/main/docs/privacy.md"
+
+private val sourceHints = mapOf(
+    "Ciência" to listOf("NASA Science", "Encyclopaedia Britannica"),
+    "Espaço" to listOf("NASA", "ESA"),
+    "História" to listOf("Smithsonian Magazine", "Encyclopaedia Britannica"),
+    "Natureza" to listOf("National Geographic", "WWF"),
+    "Corpo humano" to listOf("NIH", "Mayo Clinic"),
+    "Tecnologia" to listOf("MIT Technology Review", "IEEE Spectrum"),
+    "Mundo" to listOf("BBC Travel", "The Guardian"),
+    "Oceanos" to listOf("NOAA Ocean Service", "Woods Hole Oceanographic Institution"),
+    "Mente" to listOf("American Psychological Association", "Scientific American"),
+    "Mistérios" to listOf("Smithsonian Magazine", "NASA")
+)
+
+private val topics = listOf(
+    Topic("Espaço", "🪐", "Planetas, estrelas e mistérios cósmicos"),
+    Topic("Ciência", "🔬", "Como o mundo funciona"),
+    Topic("História", "🏛️", "Fatos que mudaram a humanidade"),
+    Topic("Natureza", "🌿", "Animais, plantas e ecossistemas"),
+    Topic("Corpo humano", "🧠", "A máquina mais incrível que existe"),
+    Topic("Tecnologia", "🤖", "Invenções e o futuro"),
+    Topic("Mundo", "🌍", "Lugares, culturas e países"),
+    Topic("Oceanos", "🌊", "O lado profundo do planeta"),
+    Topic("Mente", "💡", "Psicologia e comportamento"),
+    Topic("Mistérios", "✨", "Perguntas que intrigam")
+)
+private val articles = listOf(
+    Article(1, "Por que o céu muda de cor no pôr do sol?", "Ciência", 4, "🌅",
+        "A mesma luz branca do Sol vira um espetáculo de cores quando cruza a atmosfera em um ângulo diferente.",
+        listOf(
+            ArticleSection("A viagem da luz", listOf(
+                "A luz do Sol parece branca, mas é uma mistura de várias cores. Quando ela entra na atmosfera, encontra moléculas de ar, poeira e gotículas de água.",
+                "Durante o dia, a luz atravessa um caminho curto pela atmosfera e o azul se espalha mais — por isso vemos o céu azul.")),
+            ArticleSection("Por que fica laranja?", listOf(
+                "No pôr do sol, a luz precisa atravessar uma fatia muito maior de atmosfera. O azul se espalha tanto que sobra principalmente o vermelho e o laranja chegando até seus olhos.",
+                "Poeira, nuvens e poluição podem intensificar esses tons, criando pores do sol diferentes a cada dia."))
+        ),
+        listOf("A luz branca contém todas as cores.", "A atmosfera espalha mais o azul.", "No pôr do sol o caminho da luz é maior, deixando tons quentes.")),
+
+    Article(2, "O polvo tem três corações — e isso faz sentido", "Natureza", 5, "🐙",
+        "O corpo do polvo parece saído de ficção científica, mas cada detalhe tem uma função prática.",
+        listOf(
+            ArticleSection("Três corações trabalhando juntos", listOf(
+                "Dois corações bombeiam sangue pelas brânquias, onde ele recebe oxigênio. O terceiro coração distribui esse sangue pelo resto do corpo.",
+                "Quando o polvo nada rápido, o coração principal chega a parar por alguns instantes — por isso ele prefere rastejar.")),
+            ArticleSection("Sangue azul e inteligência", listOf(
+                "O sangue do polvo é azul porque usa cobre para transportar oxigênio, em vez de ferro como o nosso.",
+                "Seus braços têm neurônios próprios e conseguem explorar o ambiente com certa autonomia, o que ajuda na caça e na camuflagem."))
+        ),
+        listOf("Dois corações cuidam das brânquias e um do corpo.", "O sangue azul vem da hemocianina rica em cobre.", "Braços com neurônios ajudam o polvo a reagir rápido.")),
+
+    Article(3, "O que aconteceria se você caísse em um buraco negro?", "Espaço", 5, "🕳️",
+        "Buracos negros não são aspiradores cósmicos. Mas chegar perto demais seria uma viagem sem volta.",
+        listOf(
+            ArticleSection("O ponto sem retorno", listOf(
+                "Um buraco negro é uma região onde a gravidade é tão forte que nada, nem a luz, consegue escapar depois de cruzar o horizonte de eventos.",
+                "De longe, a gravidade de um buraco negro se comporta como a de qualquer objeto com a mesma massa. O perigo está em chegar perto.")),
+            ArticleSection("Espaguetificação (sim, é esse o nome)", listOf(
+                "Perto de um buraco negro pequeno, a gravidade puxaria seus pés muito mais que sua cabeça, esticando o corpo em um processo chamado espaguetificação.",
+                "Em buracos negros supermassivos, a travessia do horizonte poderia ser menos violenta no início — mas ainda não haveria como voltar para contar."))
+        ),
+        listOf("O horizonte de eventos é o limite sem retorno.", "Buracos negros não sugam tudo à distância.", "A gravidade extrema estica objetos em formas extremas."),
+        premium = true),
+
+    Article(4, "Seu cérebro inventa memórias sem pedir permissão", "Mente", 4, "🧩",
+        "Lembrar não é como dar play em um vídeo. É mais como reconstruir uma cena toda vez.",
+        listOf(
+            ArticleSection("Memória não é gravação", listOf(
+                "Cada vez que você lembra de algo, o cérebro reconstrói a memória usando pedaços guardados e também o contexto do momento.",
+                "Isso significa que detalhes podem mudar com o tempo, mesmo quando você tem certeza absoluta do que aconteceu.")),
+            ArticleSection("Por que isso acontece?", listOf(
+                "O cérebro prioriza utilidade, não precisão perfeita. Guardar o essencial e preencher lacunas ajuda a tomar decisões rápidas.",
+                "Emoções fortes, repetição de histórias e perguntas sugestivas podem alterar o que você acha que lembra."))
+        ),
+        listOf("Lembrar é reconstruir, não reproduzir.", "Memórias podem mudar ao longo do tempo.", "Confiança não é prova de precisão."),
+        premium = true),
+
+    Article(5, "A cidade que ficou 2.000 anos debaixo de cinzas", "História", 5, "🌋",
+        "Pompéia foi congelada no tempo por uma erupção — e virou uma janela para o mundo romano.",
+        listOf(
+            ArticleSection("O dia em que o Vesúvio acordou", listOf(
+                "Em 79 d.C., o vulcão Vesúvio entrou em erupção e cobriu Pompéia com cinzas e materiais vulcânicos.",
+                "A cidade não foi só destruída: ela foi preservada. Casas, objetos, pinturas e até pães carbonizados sobreviveram sob as cinzas.")),
+            ArticleSection("O que Pompéia nos ensina", listOf(
+                "Escavações revelaram ruas, lojas, grafites e rotinas do dia a dia romano com um nível de detalhe raro.",
+                "Pompéia mostra que história não é só sobre reis e batalhas — também é sobre pessoas comuns vivendo vidas comuns."))
+        ),
+        listOf("A erupção de 79 d.C. preservou a cidade.", "Objetos do cotidiano revelam a vida romana.", "História também vive nos detalhes comuns.")),
+
+    Article(6, "Por que o oceano é tão pouco explorado?", "Oceanos", 4, "🐋",
+        "Conhecemos melhor a superfície da Lua do que o fundo do nosso próprio planeta.",
+        listOf(
+            ArticleSection("Um lugar hostil para humanos", listOf(
+                "A pressão no fundo do mar pode esmagar equipamentos. A luz do Sol não chega lá, e as temperaturas são baixas.",
+                "Explorar exige submarinos resistentes, robôs e muita energia — tudo isso custa caro.")),
+            ArticleSection("Mesmo assim, vale a pena", listOf(
+                "O oceano regula o clima, produz oxigênio e abriga formas de vida que nem imaginamos.",
+                "Cada expedição encontra espécies novas. O fundo do mar pode guardar respostas sobre a origem da vida e sobre o futuro do planeta."))
+        ),
+        listOf("A pressão e a escuridão dificultam a exploração.", "Grande parte do oceano segue desconhecida.", "Explorar o mar ajuda a entender o clima e a vida."),
+        premium = true),
+
+    Article(7, "O truque mental que faz você comprar coisas", "Mundo", 4, "🏷️",
+        "Preços, cores e palavras são desenhados para influenciar suas decisões sem você perceber.",
+        listOf(
+            ArticleSection("Seu cérebro adora atalhos", listOf(
+                "Para decidir rápido, a mente usa atalhos. Um preço terminando em ,99 parece bem menor que o número seguinte, mesmo sendo quase igual.",
+                "Ofertas com limite de tempo criam urgência e empurram decisões impulsivas.")),
+            ArticleSection("Como se proteger", listOf(
+                "Reconhecer esses padrões já reduz o efeito deles. Perguntar 'eu queria isso antes de ver a oferta?' é um bom teste.",
+                "Curiosidade também é defesa: entender como a mente funciona te dá mais controle sobre ela."))
+        ),
+        listOf("Preços e ofertas exploram atalhos mentais.", "Urgência artificial aumenta impulso.", "Perceber o truque ajuda a decidir melhor."),
+        premium = true),
+
+    Article(8, "As árvores conversam entre si por baixo da terra", "Natureza", 5, "🌳",
+        "Florestas não são só um monte de árvores juntas. Existe uma rede viva conectando tudo.",
+        listOf(
+            ArticleSection("A internet das árvores", listOf(
+                "Fungos no solo conectam raízes de árvores diferentes, formando redes que trocam nutrientes e sinais químicos.",
+                "Por essa rede, uma árvore pode enviar açúcares para outra que está com pouca luz ou em dificuldade.")),
+            ArticleSection("Uma floresta cooperativa", listOf(
+                "Quando uma planta sofre ataque de insetos, pode liberar sinais que deixam vizinhas em alerta.",
+                "A floresta funciona mais como comunidade do que como competição isolada — embora os cientistas ainda debatam os limites dessa cooperação."))
+        ),
+        listOf("Fungos conectam raízes em redes subterrâneas.", "Árvores podem trocar nutrientes e sinais.", "Florestas funcionam como sistemas conectados.")),
+
+    Article(9, "Por que o mar é salgado?", "Oceanos", 4, "🧂",
+        "A chuva que cai no oceano é doce. Então de onde vem todo esse sal?",
+        listOf(
+            ArticleSection("A chuva não é salgada", listOf(
+                "A água dos rios também é doce, mas carrega pequenas quantidades de sais minerais arrancados das rochas. Ao longo de milhões de anos, esses sais chegam ao mar.",
+                "O Sol evapora a água, mas deixa os sais para trás. Como a evaporação continua e a água volta como chuva, a concentração de sal aumenta aos poucos.")),
+            ArticleSection("Um equilíbrio antigo", listOf(
+                "O oceano não fica cada vez mais salgado para sempre: parte dos sais é removida por processos geológicos, organismos e depósitos no fundo do mar.",
+                "A salinidade varia entre regiões. Mares fechados e quentes, com muita evaporação e pouca entrada de água doce, tendem a ser mais salgados."))
+        ),
+        listOf("Rios levam sais das rochas para o mar.", "A evaporação concentra os sais.", "A salinidade varia conforme clima e geografia."),
+        sources = listOf("NOAA — Why is the ocean salty?", "USGS — Salinity of ocean water")),
+
+    Article(10, "Como o GPS sabe exatamente onde você está?", "Tecnologia", 5, "🛰️",
+        "Seu celular conversa com satélites a milhares de quilômetros e calcula sua posição em segundos.",
+        listOf(
+            ArticleSection("Relógios no espaço", listOf(
+                "O GPS é uma constelação de satélites que transmitem continuamente a hora exata e a posição de sua órbita. O receptor no seu celular compara os horários de chegada dos sinais.",
+                "A diferença de tempo vira distância. Com sinais de pelo menos quatro satélites, o aparelho resolve sua posição em três dimensões.")),
+            ArticleSection("Por que às vezes erra?", listOf(
+                "Prédios, montanhas, vidros e interferências atrasam os sinais. Em ambientes fechados ou em cânions urbanos, o erro pode aumentar bastante.",
+                "Sistemas de augmentação, como o SBAS, e combinações com outros sistemas de navegação ajudam a melhorar a precisão em celulares modernos."))
+        ),
+        listOf("Satélites enviam hora e posição.", "O atraso do sinal é convertido em distância.", "Quatro satélites permitem calcular a posição."),
+        sources = listOf("GPS.gov", "NASA — How GPS works"),
+        premium = true),
+
+    Article(11, "Por que bocejamos?", "Corpo humano", 4, "🥱",
+        "O bocejo é um dos comportamentos mais universais — e ainda não tem uma explicação única.",
+        listOf(
+            ArticleSection("Nem só de sono", listOf(
+                "Bocejamos quando estamos cansados, mas também ao acordar, em momentos de tédio ou até antes de uma atividade importante.",
+                "O bocejo envolve abrir a boca, inspirar profundamente e alongar músculos da face. Ele aparece em muitas espécies de mamíferos e até em algumas aves.")),
+            ArticleSection("Contágio e termostato", listOf(
+                "Ver, ouvir ou até pensar em alguém bocejando aumenta a chance de bocejar. Esse contágio é mais forte entre pessoas próximas e sugere um papel social.",
+                "Uma hipótese popular diz que o bocejo ajuda a regular a temperatura do cérebro, mas os cientistas ainda debatem o quanto isso explica o comportamento."))
+        ),
+        listOf("Bocejar não é só sinal de sono.", "O bocejo é contagioso socialmente.", "A função exata ainda é estudada."),
+        sources = listOf("NIH — Why do we yawn?", "American Psychological Association")),
+
+    Article(12, "A biblioteca escondida no deserto que guarda manuscritos raros", "História", 5, "📜",
+        "Em Chinguetti, no deserto da Mauritânia, famílias preservam bibliotecas com séculos de história.",
+        listOf(
+            ArticleSection("Uma cidade de estudiosos", listOf(
+                "Chinguetti foi um importante centro de comércio e de peregrinação no Saara. Suas bibliotecas reúnem manuscritos sobre religião, direito, astronomia, matemática e poesia.",
+                "Muitos acervos pertencem a famílias que os transmitem de geração em geração. As condições secas do deserto ajudaram a conservar o papel.")),
+            ArticleSection("Preservar é um desafio", listOf(
+                "Areia, umidade, insetos e o clima extremo ameaçam os manuscritos. Projetos de digitalização e restauração tentam proteger o conteúdo para o futuro.",
+                "As bibliotecas também contam uma história mais ampla: o continente africano sempre teve centros de conhecimento e redes de comércio intelectual."))
+        ),
+        listOf("Chinguetti foi um centro de saber no Saara.", "Famílias mantêm bibliotecas de manuscritos.", "Digitalização ajuda a preservar o acervo."),
+        sources = listOf("UNESCO — Chinguetti", "Smithsonian Magazine"),
+        premium = true),
+
+    Article(13, "O que existe no centro da Via Láctea?", "Espaço", 5, "🌌",
+        "No coração da nossa galáxia há um objeto tão compacto que sua gravidade domina tudo ao redor.",
+        listOf(
+            ArticleSection("Sagitário A*", listOf(
+                "Observações de estrelas orbitando o centro da Via Láctea indicam a presença de um buraco negro supermassivo, chamado Sagitário A*.",
+                "Ele tem milhões de vezes a massa do Sol, mas ocupa uma região relativamente pequena. A matéria ao redor brilha em rádio, raios X e outras faixas.")),
+            ArticleSection("Como sabemos?", listOf(
+                "Astrônomos acompanham estrelas muito próximas ao centro galáctico. Suas órbitas rápidas só podem ser explicadas por uma massa enorme e invisível.",
+                "O Telescópio Event Horizon colaborou com uma imagem da sombra do buraco negro em 2022, reforçando o que as órbitas já sugeriam."))
+        ),
+        listOf("Sagitário A* é um buraco negro supermassivo.", "Estrelas próximas revelam sua massa.", "A imagem de 2022 confirmou previsões."),
+        sources = listOf("NASA — Sagittarius A*", "ESO — Galactic Centre"),
+        premium = true),
+
+    Article(14, "Por que algumas pessoas têm medo de palhaços?", "Mente", 4, "🤡",
+        "A coulrofobia pode parecer curiosa, mas o medo de palhaços tem explicações psicológicas bastante concretas.",
+        listOf(
+            ArticleSection("Um rosto ambíguo", listOf(
+                "A maquiagem de palhaço esconde expressões faciais que usamos para interpretar intenções. O cérebro pode interpretar um rosto difícil de ler como imprevisível.",
+                "O contraste entre cores alegres e um olhar fixo cria uma sensação de estranheza. Isso é diferente de uma fobia clínica, que causa sofrimento intenso.")),
+            ArticleSection("Memórias e cultura", listOf(
+                "Experiências assustadoras na infância, filmes e histórias de terror podem reforçar a associação entre palhaços e perigo.",
+                "Fobias específicas são tratadas com abordagens como terapia de exposição, sempre com acompanhamento profissional."))
+        ),
+        listOf("Rostos ambíguos podem gerar desconfiança.", "Cultura e memórias influenciam o medo.", "Fobia clínica tem tratamento."),
+        sources = listOf("American Psychological Association", "Smithsonian Magazine"),
+        premium = true),
+
+    Article(15, "As abelhas dançam para conversar", "Natureza", 4, "🐝",
+        "Quando encontra comida, uma abelha pode voltar para a colmeia e contar às outras usando uma dança.",
+        listOf(
+            ArticleSection("A dança do requebrado", listOf(
+                "A abelha dança em forma de oito. A direção do trecho reto em relação ao Sol indica o caminho, e a duração da vibração comunica a distância.",
+                "As companheiras acompanham a dança de perto e depois saem para procurar o local indicado. É uma forma de comunicação simbólica sofisticada.")),
+            ArticleSection("Um mapa vivo", listOf(
+                "A dança funciona melhor em colmeias escuras, onde o tato e a vibração são mais importantes que a visão.",
+                "Cientistas continuam estudando como as abelhas ajustam a mensagem quando o ambiente muda e como o cérebro tão pequeno processa tanta informação."))
+        ),
+        listOf("A dança indica direção e distância.", "As abelhas usam o Sol como referência.", "A comunicação ajuda a colmeia a encontrar alimento."),
+        sources = listOf("Scientific American", "Nature — Honeybee communication")),
+
+    Article(16, "A cidade que tirou os carros do centro", "Mundo", 5, "🚶",
+        "Pontevedra, na Espanha, transformou ruas dominadas por carros em um centro pensado para pedestres.",
+        listOf(
+            ArticleSection("Uma mudança radical", listOf(
+                "A partir dos anos 1990, a cidade reduziu o tráfego no centro, limitou a velocidade e ampliou calçadas e espaços públicos.",
+                "O objetivo era recuperar a qualidade de vida, a segurança e o comércio local. Hoje, grande parte do centro é percorrida a pé.")),
+            ArticleSection("O que mudou", listOf(
+                "Estudos e relatos apontam aumento da circulação de pessoas, mais atividade no comércio e redução de acidentes. Também houve críticas e adaptações ao longo do processo.",
+                "O caso de Pontevedra é usado como exemplo em debates sobre mobilidade, mas cada cidade precisa considerar seu tamanho, transporte público e contexto."))
+        ),
+        listOf("Pontevedra reduziu o tráfego no centro.", "Calçadas e espaços públicos ganharam espaço.", "O modelo precisa ser adaptado a cada cidade."),
+        sources = listOf("BBC Travel", "The Guardian — Pontevedra"))
+)
 class MainActivity : ComponentActivity() {
+    private var billingEntitlement by mutableStateOf(false)
+    private var entitlementKnown by mutableStateOf(false)
+    private var demoPremium by mutableStateOf(false)
+    private var products by mutableStateOf<List<PremiumProduct>>(emptyList())
+    private var billingReady by mutableStateOf(false)
+    private var billingStatus by mutableStateOf<String?>(null)
+    private lateinit var billing: BillingManager
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val prefs = getSharedPreferences("curiomundo_preferences", MODE_PRIVATE)
+        enableEdgeToEdge()
+        val prefs = getSharedPreferences("curiomundo", MODE_PRIVATE)
+        demoPremium = BuildConfig.DEBUG && prefs.getBoolean("demoPremium", false)
+        billing = BillingManager(
+            context = this,
+            onProducts = { products = it },
+            onEntitlement = { active, known ->
+                billingEntitlement = active
+                entitlementKnown = known
+            },
+            onStatus = { billingStatus = it },
+            onReady = { billingReady = it }
+        )
         setContent {
+            val initial = Profile(
+                name = prefs.getString("name", "") ?: "",
+                interests = prefs.getStringSet("interests", emptySet())?.toSet() ?: emptySet(),
+                premium = prefs.getBoolean("premium", false),
+                onboardingDone = prefs.getBoolean("onboarding", false)
+            )
+            val initialProgress = Progress(
+                read = prefs.getStringSet("read", emptySet())?.toSet() ?: emptySet(),
+                quizDone = prefs.getStringSet("quiz", emptySet())?.toSet() ?: emptySet(),
+                saved = prefs.getStringSet("saved", emptySet())?.toSet() ?: emptySet(),
+                streak = prefs.getInt("streak", 0),
+                lastDay = prefs.getString("lastDay", "") ?: "",
+                activeDays = prefs.getStringSet("activeDays", emptySet())?.toSet() ?: emptySet(),
+                dailyPoints = prefs.getInt("dailyPoints", 0),
+                pointsDay = prefs.getString("pointsDay", "") ?: ""
+            )
             CurioMundoApp(
-                initialFavorites = prefs.getStringSet("favorites", emptySet()) ?: emptySet(),
-                initialInterests = prefs.getStringSet("interests", emptySet()) ?: emptySet(),
-                initialName = prefs.getString("profile_name", "") ?: "",
-                initialEmail = prefs.getString("profile_email", "") ?: "",
-                initialOnboardingDone = prefs.getBoolean("onboarding_done", false),
-                initialLearningState = LearningState(
-                    completedArticles = prefs.getStringSet("completed_articles", emptySet()) ?: emptySet(),
-                    completedQuizzes = prefs.getStringSet("completed_quizzes", emptySet()) ?: emptySet(),
-                    currentStreak = prefs.getInt("current_streak", 0),
-                    lastActivityDate = prefs.getString("last_activity_date", "") ?: "",
-                    dailyPoints = prefs.getInt("daily_points", 0),
-                    dailyPointsDate = prefs.getString("daily_points_date", "") ?: ""
-                ),
-                saveLearningState = { state ->
-                    prefs.edit()
-                        .putStringSet("completed_articles", state.completedArticles.toSet())
-                        .putStringSet("completed_quizzes", state.completedQuizzes.toSet())
-                        .putInt("current_streak", state.currentStreak)
-                        .putString("last_activity_date", state.lastActivityDate)
-                        .putInt("daily_points", state.dailyPoints)
-                        .putString("daily_points_date", state.dailyPointsDate)
-                        .apply()
+                initial = initial,
+                initialProgress = initialProgress,
+                premiumEntitlement = billingEntitlement || demoPremium,
+                entitlementKnown = entitlementKnown || demoPremium,
+                products = products,
+                billingReady = billingReady,
+                billingStatus = billingStatus,
+                onPurchase = { billing.purchase(this, it) },
+                onRestore = { billing.restore() },
+                onRefreshProducts = { billing.refreshProducts() },
+                onManageSubscription = { openSubscriptionManagement() },
+                onDemoUnlock = {
+                    if (BuildConfig.DEBUG) {
+                        demoPremium = true
+                        prefs.edit().putBoolean("demoPremium", true).apply()
+                    }
                 },
-                saveFavorites = { prefs.edit().putStringSet("favorites", it.toSet()).apply() },
-                saveProfile = { profile ->
-                    prefs.edit()
-                        .putString("profile_name", profile.name)
-                        .putString("profile_email", profile.email)
-                        .putStringSet("interests", profile.interests.toSet())
-                        .putBoolean("onboarding_done", true)
-                        .apply()
+                onClearStatus = { billingStatus = null },
+                saveProfile = { p ->
+                    prefs.edit().putString("name", p.name).putStringSet("interests", p.interests)
+                        .putBoolean("premium", p.premium).putBoolean("onboarding", p.onboardingDone).apply()
                 },
-                saveInterests = { interests -> prefs.edit().putStringSet("interests", interests.toSet()).apply() }
+                saveProgress = { p ->
+                    prefs.edit().putStringSet("read", p.read).putStringSet("quiz", p.quizDone)
+                        .putStringSet("saved", p.saved).putInt("streak", p.streak)
+                        .putString("lastDay", p.lastDay).putStringSet("activeDays", p.activeDays)
+                        .putInt("dailyPoints", p.dailyPoints)
+                        .putString("pointsDay", p.pointsDay).apply()
+                }
+            )
+        }
+    }
+
+    override fun onDestroy() {
+        if (::billing.isInitialized) billing.close()
+        super.onDestroy()
+    }
+
+    private fun openSubscriptionManagement() {
+        runCatching {
+            startActivity(
+                Intent(
+                    Intent.ACTION_VIEW,
+                    Uri.parse("https://play.google.com/store/account/subscriptions?package=$packageName")
+                )
             )
         }
     }
 }
 
+private enum class Screen { Onboarding, Home, Article, Quiz, Result, Premium, Progress }
+
 @Composable
-private fun CurioMundoApp(
-    initialFavorites: Set<String>,
-    initialInterests: Set<String>,
-    initialName: String,
-    initialEmail: String,
-    initialOnboardingDone: Boolean,
-    initialLearningState: LearningState,
-    saveLearningState: (LearningState) -> Unit,
-    saveFavorites: (Set<String>) -> Unit,
-    saveProfile: (LocalProfile) -> Unit,
-    saveInterests: (Set<String>) -> Unit
+fun CurioMundoApp(
+    initial: Profile,
+    initialProgress: Progress,
+    premiumEntitlement: Boolean,
+    entitlementKnown: Boolean,
+    products: List<PremiumProduct>,
+    billingReady: Boolean,
+    billingStatus: String?,
+    onPurchase: (PremiumPlan) -> Unit,
+    onRestore: () -> Unit,
+    onRefreshProducts: () -> Unit,
+    onManageSubscription: () -> Unit,
+    onDemoUnlock: () -> Unit,
+    onClearStatus: () -> Unit,
+    saveProfile: (Profile) -> Unit,
+    saveProgress: (Progress) -> Unit
 ) {
-    var interests by remember { mutableStateOf(initialInterests) }
-    var name by remember { mutableStateOf(initialName) }
-    var email by remember { mutableStateOf(initialEmail) }
-    var onboardingDone by remember { mutableStateOf(initialOnboardingDone) }
-    var showAccount by remember { mutableStateOf(false) }
-    var editingInterests by remember { mutableStateOf(false) }
-    var tab by remember { mutableStateOf("Início") }
-    var category by remember { mutableStateOf("Todos") }
+    var profile by remember { mutableStateOf(initial) }
+    var progress by remember { mutableStateOf(initialProgress) }
+    var screen by remember { mutableStateOf(if (initial.onboardingDone) Screen.Home else Screen.Onboarding) }
+    var tab by remember { mutableIntStateOf(0) }
+    var selected by remember { mutableStateOf<Article?>(null) }
+    var pendingArticle by remember { mutableStateOf<Article?>(null) }
+    var quizScore by remember { mutableIntStateOf(0) }
+    var quizPoints by remember { mutableIntStateOf(0) }
+    var exploreCategory by remember { mutableStateOf("Todos") }
     var search by remember { mutableStateOf("") }
-    var opened by remember { mutableStateOf<Article?>(null) }
-    var favorites by remember { mutableStateOf(initialFavorites) }
-    var learning by remember { mutableStateOf(initialLearningState) }
-    var quizArticle by remember { mutableStateOf<Article?>(null) }
-    var quizResult by remember { mutableStateOf<Pair<Article, Int>?>(null) }
 
-    fun persistLearning(next: LearningState) {
-        learning = next
-        saveLearningState(next)
-    }
-
-    fun markArticleRead(article: Article) {
-        persistLearning(learning.copy(completedArticles = learning.completedArticles + article.id.toString()))
-        opened = null
-        quizArticle = article
-    }
-
-    fun finishQuiz(article: Article, score: Int) {
-        if (learning.completedQuizzes.contains(article.id.toString())) {
-            quizArticle = null
-            quizResult = article to score
-            return
+    LaunchedEffect(premiumEntitlement, entitlementKnown) {
+        if (entitlementKnown && profile.premium != premiumEntitlement) {
+            val next = profile.copy(premium = premiumEntitlement)
+            profile = next
+            saveProfile(next)
         }
+    }
+
+    fun updateProfile(p: Profile) { profile = p; saveProfile(p) }
+    fun updateProgress(p: Progress) { progress = p; saveProgress(p) }
+
+    fun openArticle(a: Article) {
+        if (a.premium && !profile.premium) {
+            pendingArticle = a
+            screen = Screen.Premium
+        } else {
+            selected = a
+            screen = Screen.Article
+        }
+    }
+    fun toggleSave(id: Int) {
+        val key = id.toString()
+        val next = if (key in progress.saved) progress.saved - key else progress.saved + key
+        updateProgress(progress.copy(saved = next))
+    }
+    fun completeRead(a: Article) {
+        val key = a.id.toString()
+        val next = recordActivity(progress).copy(read = progress.read + key)
+        updateProgress(next)
+        screen = Screen.Quiz
+    }
+    fun finishQuiz(a: Article, score: Int) {
+        quizScore = score
+        val key = a.id.toString()
         val today = todayKey()
-        val newStreak = when {
-            learning.lastActivityDate == today -> learning.currentStreak.coerceAtLeast(1)
-            learning.lastActivityDate == previousDayKey(today) -> learning.currentStreak + 1
-            else -> 1
-        }
-        val pointsToday = if (learning.dailyPointsDate == today) learning.dailyPoints else 0
-        persistLearning(learning.copy(
-            completedQuizzes = learning.completedQuizzes + article.id.toString(),
-            currentStreak = newStreak,
-            lastActivityDate = today,
-            dailyPoints = pointsToday + score * 10,
-            dailyPointsDate = today
-        ))
-        quizArticle = null
-        quizResult = article to score
+        val base = if (progress.pointsDay == today) progress.dailyPoints else 0
+        val already = key in progress.quizDone
+        val earned = if (already) 0 else (score * 10).coerceAtMost((30 - base).coerceAtLeast(0))
+        quizPoints = earned
+        val withActivity = recordActivity(progress)
+        updateProgress(
+            withActivity.copy(
+                quizDone = withActivity.quizDone + key,
+                dailyPoints = base + earned,
+                pointsDay = today
+            )
+        )
+        screen = Screen.Result
     }
 
-    MaterialTheme(colorScheme = lightColorScheme(primary = Green, background = Cream, surface = Paper, onSurface = Ink, secondary = Gold)) {
+    MaterialTheme(colorScheme = lightColorScheme(primary = Purple, secondary = Teal, background = Cream, surface = Paper, onSurface = Ink)) {
         Surface(Modifier.fillMaxSize(), color = Cream) {
-            when {
-                !onboardingDone && !showAccount -> InterestsScreen(
-                    selected = interests,
-                    onToggle = { topic -> interests = if (interests.contains(topic)) interests - topic else interests + topic },
-                    onContinue = { showAccount = true },
-                    onSkip = { interests = setOf("Ciência", "Astronomia"); saveInterests(interests); showAccount = true }
-                )
-                showAccount -> AccountScreen(
-                    initialName = name,
-                    initialEmail = email,
-                    isEditing = onboardingDone,
-                    onBack = { showAccount = false },
-                    onContinue = { newName, newEmail ->
-                        name = newName
-                        email = newEmail
-                        saveProfile(LocalProfile(newName, newEmail, interests))
-                        onboardingDone = true
-                        showAccount = false
+            when (screen) {
+                Screen.Onboarding -> OnboardingScreen(
+                    initialName = profile.name,
+                    initialInterests = profile.interests,
+                    startStep = if (profile.onboardingDone) 2 else 0,
+                    onCancel = if (profile.onboardingDone) {
+                        { screen = Screen.Home }
+                    } else {
+                        null
+                    },
+                    onDone = { name, interests ->
+                        updateProfile(profile.copy(name = name, interests = interests, onboardingDone = true))
+                        screen = Screen.Home
                     }
                 )
-                editingInterests -> InterestsScreen(
-                    selected = interests,
-                    title = "Personalize seu CurioMundo",
-                    subtitle = "Escolha os assuntos que você quer ver com mais frequência. Você pode mudar isso quando quiser.",
-                    onToggle = { topic -> interests = if (interests.contains(topic)) interests - topic else interests + topic },
+                Screen.Home -> HomeShell(
+                    profile = profile, progress = progress, tab = tab, onTab = { tab = it },
+                    exploreCategory = exploreCategory, onCategory = { exploreCategory = it },
+                    search = search, onSearch = { search = it },
+                    onOpen = { openArticle(it) }, onSave = { toggleSave(it.id) },
+                    onOpenPremium = { screen = Screen.Premium },
+                    onOpenProgress = { screen = Screen.Progress },
+                    onEditInterests = { screen = Screen.Onboarding }
+                )
+                Screen.Article -> ArticleScreen(
+                    article = selected!!, saved = selected!!.id.toString() in progress.saved,
+                    onBack = { screen = Screen.Home }, onSave = { toggleSave(selected!!.id) },
+                    onReadDone = { completeRead(selected!!) }
+                )
+                Screen.Quiz -> QuizScreen(article = selected!!, onBack = { screen = Screen.Article }, onFinish = { finishQuiz(selected!!, it) })
+                Screen.Result -> ResultScreen(
+                    article = selected!!, score = quizScore, points = quizPoints,
+                    onProgress = { screen = Screen.Progress }, onHome = { screen = Screen.Home }
+                )
+                Screen.Premium -> PremiumScreen(
+                    isPremium = profile.premium,
+                    products = products,
+                    billingReady = billingReady,
+                    status = billingStatus,
+                    pendingTitle = pendingArticle?.title,
+                    onPurchase = onPurchase,
+                    onRestore = onRestore,
+                    onRefresh = onRefreshProducts,
+                    onManage = onManageSubscription,
+                    onDemoUnlock = onDemoUnlock,
+                    onClose = {
+                        pendingArticle = null
+                        onClearStatus()
+                        screen = Screen.Home
+                    },
                     onContinue = {
-                        saveInterests(interests)
-                        saveProfile(LocalProfile(name, email, interests))
-                        editingInterests = false
-                    },
-                    onSkip = { editingInterests = false }
-                )
-                opened != null -> ArticlePage(
-                    article = opened!!,
-                    favorite = favorites.contains(opened!!.id.toString()),
-                    back = { opened = null },
-                    toggleFavorite = {
-                        val id = opened!!.id.toString()
-                        favorites = if (favorites.contains(id)) favorites - id else favorites + id
-                        saveFavorites(favorites)
-                    },
-                    openArticle = { opened = it }
-                )
-                else -> HomePage(
-                    name = name,
-                    email = email,
-                    tab = tab,
-                    onTab = { tab = it },
-                    category = category,
-                    onCategory = { category = it },
-                    search = search,
-                    onSearch = { search = it },
-                    favorites = favorites,
-                    interests = interests,
-                    openArticle = { opened = it },
-                    toggleFavorite = { a ->
-                        val id = a.id.toString()
-                        favorites = if (favorites.contains(id)) favorites - id else favorites + id
-                        saveFavorites(favorites)
-                    },
-                    onEditInterests = { editingInterests = true },
-                    onEditProfile = { showAccount = true }
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun InterestsScreen(
-    selected: Set<String>,
-    title: String = "O que desperta sua curiosidade?",
-    subtitle: String = "Escolha pelo menos 3 assuntos. Vamos usar suas preferências para organizar seu feed.",
-    onToggle: (String) -> Unit,
-    onContinue: () -> Unit,
-    onSkip: () -> Unit
-) {
-    val valid = selected.size >= 3
-    Column(Modifier.fillMaxSize().background(Cream)) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 24.dp)) {
-            Text("CURIOMUNDO", color = Green, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
-            Spacer(Modifier.height(22.dp))
-            Text(title, color = Ink, fontSize = 31.sp, lineHeight = 37.sp, fontWeight = FontWeight.ExtraBold)
-            Spacer(Modifier.height(10.dp))
-            Text(subtitle, color = Muted, fontSize = 15.sp, lineHeight = 23.sp)
-            Spacer(Modifier.height(14.dp))
-            Text("${selected.size} selecionado(s)", color = Green, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(12.dp))
-            topics.chunked(2).forEach { pair ->
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    pair.forEach { topic ->
-                        val isSelected = selected.contains(topic.name)
-                        Column(
-                            Modifier.weight(1f).padding(bottom = 10.dp).clip(RoundedCornerShape(18.dp))
-                                .background(if (isSelected) Color(0xFFE4F7F4) else Paper)
-                                .clickable { onToggle(topic.name) }
-                                .padding(13.dp)
-                                .heightIn(min = 112.dp)
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(topic.emoji, fontSize = 25.sp)
-                                Spacer(Modifier.weight(1f))
-                                Icon(
-                                    if (isSelected) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
-                                    contentDescription = if (isSelected) "Selecionado" else "Selecionar",
-                                    tint = if (isSelected) Green else Color(0xFFBBC2B8),
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                            Spacer(Modifier.height(8.dp))
-                            Text(topic.name, color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                            Spacer(Modifier.height(4.dp))
-                            Text(topic.description, color = Muted, fontSize = 11.sp, lineHeight = 15.sp)
+                        val pending = pendingArticle
+                        pendingArticle = null
+                        onClearStatus()
+                        if (pending != null) {
+                            selected = pending
+                            screen = Screen.Article
+                        } else {
+                            screen = Screen.Home
                         }
                     }
-                    if (pair.size == 1) Spacer(Modifier.weight(1f))
-                }
+                )
+                Screen.Progress -> ProgressScreen(
+                    progress = progress,
+                    isPremium = profile.premium,
+                    interests = profile.interests,
+                    onBack = { screen = Screen.Home },
+                    onOpen = { openArticle(it) },
+                    onSave = { toggleSave(it.id) },
+                    onOpenPremium = { screen = Screen.Premium }
+                )
             }
-            Spacer(Modifier.height(8.dp))
-            Text("Dica: marque assuntos diferentes. Seu feed vai dar prioridade a eles, mas você continuará podendo explorar todo o catálogo.", color = Muted, fontSize = 12.sp, lineHeight = 18.sp)
-        }
-        Column(Modifier.fillMaxWidth().background(Paper).padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = onContinue, enabled = valid, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Green), shape = RoundedCornerShape(15.dp)) {
-                Text("Continuar", modifier = Modifier.padding(vertical = 5.dp), fontWeight = FontWeight.Bold)
-            }
-            if (!valid) Text("Selecione mais ${3 - selected.size} assunto(s) para continuar.", color = Muted, fontSize = 12.sp)
-            TextButton(onClick = onSkip, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text("Escolher depois", color = Muted) }
         }
     }
 }
-
 @Composable
-private fun AccountScreen(
+fun OnboardingScreen(
     initialName: String,
-    initialEmail: String,
-    isEditing: Boolean,
-    onBack: () -> Unit,
-    onContinue: (String, String) -> Unit
+    initialInterests: Set<String>,
+    startStep: Int = 0,
+    onCancel: (() -> Unit)? = null,
+    onDone: (String, Set<String>) -> Unit
 ) {
+    var step by remember { mutableIntStateOf(startStep.coerceIn(0, 2)) }
     var name by remember { mutableStateOf(initialName) }
-    var email by remember { mutableStateOf(initialEmail) }
-    var password by remember { mutableStateOf("") }
-    var confirmPassword by remember { mutableStateOf("") }
-    var acceptedTerms by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf("") }
-    Column(Modifier.fillMaxSize().background(Cream)) {
-        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Voltar", tint = Ink) }
-            Text(if (isEditing) "Editar perfil" else "Seu perfil", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)) {
-            Text("Quase lá!", color = Green, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
-            Spacer(Modifier.height(10.dp))
-            Text(if (isEditing) "Atualize seus dados" else "Crie seu perfil CurioMundo", color = Ink, fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.ExtraBold)
-            Spacer(Modifier.height(8.dp))
-            Text("Seus assuntos favoritos vão orientar as recomendações. Você poderá alterá-los no perfil.", color = Muted, fontSize = 14.sp, lineHeight = 22.sp)
-            Spacer(Modifier.height(22.dp))
-            OutlinedTextField(value = name, onValueChange = { name = it; error = "" }, modifier = Modifier.fillMaxWidth(), label = { Text("Como podemos chamar você?") }, singleLine = true, shape = RoundedCornerShape(14.dp))
-            Spacer(Modifier.height(12.dp))
-            OutlinedTextField(value = email, onValueChange = { email = it; error = "" }, modifier = Modifier.fillMaxWidth(), label = { Text("E-mail") }, singleLine = true, shape = RoundedCornerShape(14.dp))
-            Spacer(Modifier.height(12.dp))
-            if (!isEditing) {
-                OutlinedTextField(value = password, onValueChange = { password = it; error = "" }, modifier = Modifier.fillMaxWidth(), label = { Text("Senha") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), shape = RoundedCornerShape(14.dp))
-                Spacer(Modifier.height(12.dp))
-                OutlinedTextField(value = confirmPassword, onValueChange = { confirmPassword = it; error = "" }, modifier = Modifier.fillMaxWidth(), label = { Text("Confirme a senha") }, singleLine = true, visualTransformation = PasswordVisualTransformation(), shape = RoundedCornerShape(14.dp))
-                Spacer(Modifier.height(12.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = acceptedTerms, onCheckedChange = { acceptedTerms = it }, colors = CheckboxDefaults.colors(checkedColor = Green))
-                    Text("Entendo que esta versão salva meu perfil somente neste aparelho.", color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
+    var picked by remember { mutableStateOf(initialInterests) }
+
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFF4F1FF), Color(0xFFEAFBF8), Cream)))) {
+        Column(Modifier.fillMaxSize().statusBarsPadding().padding(24.dp).verticalScroll(rememberScrollState())) {
+            Spacer(Modifier.height(20.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(Purple), contentAlignment = Alignment.Center) {
+                    Text("C", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) { Text("CurioMundo", fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, color = Ink); Text("Um mundo inteiro para descobrir", color = Muted, fontSize = 13.sp) }
+                if (onCancel != null) {
+                    IconButton(onClick = onCancel) { Icon(Icons.Default.Close, "Fechar", tint = Muted) }
                 }
             }
-            if (error.isNotBlank()) {
-                Text(error, color = Color(0xFFB42318), fontSize = 12.sp)
-                Spacer(Modifier.height(6.dp))
-            }
-            Spacer(Modifier.height(8.dp))
-            Surface(color = Color(0xFFFFF0D2), shape = RoundedCornerShape(12.dp)) {
-                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(Icons.Default.Info, contentDescription = null, tint = Color(0xFF8A5A00), modifier = Modifier.size(18.dp))
-                    Text("Esta versão é um protótipo: o perfil será salvo neste aparelho. A criação de conta segura, login entre dispositivos e recuperação de senha dependem de conectar o serviço de autenticação antes da publicação.", color = Color(0xFF73521B), fontSize = 12.sp, lineHeight = 17.sp)
+            Spacer(Modifier.height(28.dp))
+            LinearProgressIndicator(progress = { (step + 1) / 3f }, modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape), color = Purple, trackColor = Color(0xFFDCD5FF))
+            Spacer(Modifier.height(28.dp))
+
+            when (step) {
+                0 -> {
+                    Text("Aprenda algo incrível\ntodos os dias.", fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, color = Ink, lineHeight = 40.sp)
+                    Spacer(Modifier.height(14.dp))
+                    Text("Curiosidades sobre o mundo, ciência, história, natureza e muito mais — em pílulas rápidas que viciam de um jeito bom.", color = Muted, fontSize = 16.sp, lineHeight = 24.sp)
+                    Spacer(Modifier.height(24.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        listOf("🌍 Mundo", "🔬 Ciência", "🧠 Mente", "🪐 Espaço").forEach {
+                            Box(Modifier.clip(RoundedCornerShape(100.dp)).background(Paper).border(1.dp, Color(0xFFE6E2F8), RoundedCornerShape(100.dp)).padding(horizontal = 14.dp, vertical = 10.dp)) {
+                                Text(it, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(30.dp))
+                    FeatureRow("✨", "Conteúdo que prende", "Explicações claras, rápidas e memoráveis.")
+                    FeatureRow("🎯", "Feito para você", "Escolha seus assuntos favoritos.")
+                    FeatureRow("🔥", "Hábito gostoso", "Leitura + quiz + sequência diária.")
+                }
+                1 -> {
+                    Text("Como podemos\nte chamar?", fontSize = 32.sp, fontWeight = FontWeight.ExtraBold, color = Ink, lineHeight = 38.sp)
+                    Spacer(Modifier.height(10.dp))
+                    Text("Isso deixa sua experiência mais pessoal.", color = Muted, fontSize = 15.sp)
+                    Spacer(Modifier.height(24.dp))
+                    OutlinedTextField(
+                        value = name, onValueChange = { name = it }, modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text("Seu nome") }, singleLine = true, shape = RoundedCornerShape(18.dp),
+                        colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = Paper, unfocusedContainerColor = Paper, focusedBorderColor = Purple)
+                    )
+                }
+                2 -> {
+                    Text("O que te deixa\ncurioso?", fontSize = 32.sp, fontWeight = FontWeight.ExtraBold, color = Ink, lineHeight = 38.sp)
+                    Spacer(Modifier.height(10.dp))
+                    Text("Escolha pelo menos 3 assuntos. Você pode mudar depois.", color = Muted, fontSize = 15.sp)
+                    Spacer(Modifier.height(18.dp))
+                    topics.chunked(2).forEach { row ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            row.forEach { t ->
+                                val on = t.name in picked
+                                Box(
+                                    Modifier.weight(1f).padding(bottom = 10.dp).clip(RoundedCornerShape(20.dp))
+                                        .background(if (on) SoftPurple else Paper)
+                                        .border(if (on) 2.dp else 1.dp, if (on) Purple else Color(0xFFE6E2F8), RoundedCornerShape(20.dp))
+                                        .clickable { picked = if (on) picked - t.name else picked + t.name }
+                                        .padding(14.dp)
+                                ) {
+                                    Column {
+                                        Text(t.emoji, fontSize = 24.sp)
+                                        Spacer(Modifier.height(8.dp))
+                                        Text(t.name, fontWeight = FontWeight.Bold, color = Ink)
+                                        Text(t.blurb, fontSize = 11.sp, color = Muted, lineHeight = 15.sp)
+                                    }
+                                }
+                            }
+                            if (row.size == 1) Spacer(Modifier.weight(1f))
+                        }
+                    }
                 }
             }
-            Spacer(Modifier.height(18.dp))
-        }
-        Column(Modifier.fillMaxWidth().background(Paper).padding(18.dp)) {
+
+            Spacer(Modifier.height(24.dp))
             Button(
                 onClick = {
-                    error = when {
-                        name.trim().length < 2 -> "Informe seu nome."
-                        !email.contains("@") || !email.substringAfter("@", "").contains(".") -> "Informe um e-mail válido."
-                        !isEditing && password.length < 8 -> "A senha precisa ter pelo menos 8 caracteres."
-                        !isEditing && password != confirmPassword -> "As senhas não coincidem."
-                        !isEditing && !acceptedTerms -> "Confirme que entende como o perfil é armazenado nesta versão."
-                        else -> ""
-                    }
-                    if (error.isBlank()) onContinue(name.trim(), email.trim())
+                    if (step < 2) step++ else onDone(name.trim().ifBlank { "Explorador" }, picked.ifEmpty { setOf("Ciência", "Espaço", "História") })
                 },
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = Green),
-                shape = RoundedCornerShape(15.dp)
-            ) { Text(if (isEditing) "Salvar perfil" else "Continuar para o CurioMundo", modifier = Modifier.padding(vertical = 5.dp), fontWeight = FontWeight.Bold) }
+                enabled = step != 2 || picked.size >= 3,
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+                shape = RoundedCornerShape(18.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Purple, disabledContainerColor = Color(0xFFCFC7F5))
+            ) {
+                Text(if (step < 2) "Continuar" else if (onCancel != null) "Salvar interesses" else "Começar a descobrir", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            }
+            if (step == 2 && picked.size < 3) {
+                Spacer(Modifier.height(8.dp))
+                Text("Selecione mais ${3 - picked.size} para continuar.", color = Muted, fontSize = 12.sp)
+            }
+            if (step > 0) TextButton(onClick = { step-- }, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text("Voltar", color = Muted) }
+            Spacer(Modifier.height(16.dp))
         }
     }
 }
 
 @Composable
-private fun HomePage(
-    name: String,
-    email: String,
-    tab: String,
-    onTab: (String) -> Unit,
-    category: String,
-    onCategory: (String) -> Unit,
-    search: String,
-    onSearch: (String) -> Unit,
-    favorites: Set<String>,
-    interests: Set<String>,
-    openArticle: (Article) -> Unit,
-    toggleFavorite: (Article) -> Unit,
-    onEditInterests: () -> Unit,
-    onEditProfile: () -> Unit
+private fun FeatureRow(icon: String, title: String, text: String) {
+    Row(Modifier.padding(bottom = 14.dp), verticalAlignment = Alignment.Top) {
+        Box(Modifier.size(42.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) { Text(icon) }
+        Spacer(Modifier.width(12.dp))
+        Column { Text(title, fontWeight = FontWeight.Bold, color = Ink); Text(text, color = Muted, fontSize = 13.sp, lineHeight = 19.sp) }
+    }
+}
+@Composable
+fun HomeShell(
+    profile: Profile, progress: Progress, tab: Int, onTab: (Int) -> Unit,
+    exploreCategory: String, onCategory: (String) -> Unit, search: String, onSearch: (String) -> Unit,
+    onOpen: (Article) -> Unit, onSave: (Article) -> Unit, onOpenPremium: () -> Unit, onOpenProgress: () -> Unit, onEditInterests: () -> Unit
 ) {
-    val orderedArticles = articles.sortedByDescending { article ->
-        when {
-            interests.contains(article.category) -> 3
-            interests.contains("Astronomia") && article.category == "Astronomia" -> 3
-            interests.contains("Ciência") && article.category == "Ciência" -> 3
-            interests.contains("Animais e natureza") && article.category == "Animais e natureza" -> 3
-            else -> 0
-        }
-    }
-    val filtered = orderedArticles.filter { a ->
-        (category == "Todos" || a.category == category) &&
-        (search.isBlank() || a.title.contains(search, true) || a.summary.contains(search, true) || a.category.contains(search, true)) &&
-        (tab != "Salvos" || favorites.contains(a.id.toString()))
-    }
     Scaffold(
         containerColor = Cream,
         bottomBar = {
             NavigationBar(containerColor = Paper) {
-                NavigationBarItem(tab == "Início", { onTab("Início") }, icon = { Icon(Icons.Default.Home, null) }, label = { Text("Início") })
-                NavigationBarItem(tab == "Explorar", { onTab("Explorar") }, icon = { Icon(Icons.Default.Explore, null) }, label = { Text("Explorar") })
-                NavigationBarItem(tab == "Salvos", { onTab("Salvos") }, icon = { Icon(Icons.Default.Bookmark, null) }, label = { Text("Salvos") })
-                NavigationBarItem(tab == "Perfil", { onTab("Perfil") }, icon = { Icon(Icons.Default.Person, null) }, label = { Text("Perfil") })
+                NavigationBarItem(tab == 0, { onTab(0) }, icon = { Icon(Icons.Default.Home, null) }, label = { Text("Hoje") })
+                NavigationBarItem(tab == 1, { onTab(1) }, icon = { Icon(Icons.Default.Explore, null) }, label = { Text("Explorar") })
+                NavigationBarItem(tab == 2, { onTab(2) }, icon = { Icon(Icons.Default.Bookmark, null) }, label = { Text("Salvos") })
+                NavigationBarItem(tab == 3, { onTab(3) }, icon = { Icon(Icons.Default.Person, null) }, label = { Text("Perfil") })
             }
         }
     ) { padding ->
-        if (tab == "Perfil") {
-            LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                item {
-                    Text("C U R I O S A", color = Green, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 3.sp)
-                    Spacer(Modifier.height(14.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Box(Modifier.size(64.dp).clip(CircleShape).background(Color(0xFFEAE4FF)), contentAlignment = Alignment.Center) {
-                            Text(name.firstOrNull()?.uppercase() ?: "C", color = Green, fontSize = 27.sp, fontWeight = FontWeight.Bold)
-                        }
-                        Column {
-                            Text(name.ifBlank { "Seu perfil" }, color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                            Text(email, color = Muted, fontSize = 13.sp)
-                            Text("Perfil local de demonstração", color = Muted, fontSize = 11.sp)
-                        }
-                    }
+        when (tab) {
+            0 -> TodayTab(profile, progress, padding, onOpen, onSave, onOpenPremium, onOpenProgress)
+            1 -> ExploreTab(profile, progress, padding, exploreCategory, onCategory, search, onSearch, onOpen, onSave)
+            2 -> SavedTab(profile, progress, padding, onOpen, onSave)
+            3 -> ProfileTab(profile, progress, padding, onOpenPremium, onEditInterests, onOpenProgress)
+        }
+    }
+}
+
+@Composable
+fun TodayTab(profile: Profile, progress: Progress, padding: PaddingValues, onOpen: (Article) -> Unit, onSave: (Article) -> Unit, onOpenPremium: () -> Unit, onOpenProgress: () -> Unit) {
+    val today = todayKey()
+    val points = if (progress.pointsDay == today) progress.dailyPoints else 0
+    val hero = articleOfTheDay(profile.premium)
+    val recommended = articles.filter { it.id != hero.id }
+        .sortedByDescending { a -> (if (a.category in profile.interests) 2 else 0) + (if (a.id.toString() !in progress.read) 1 else 0) }
+    LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        item {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Olá, ${profile.name.ifBlank { "Explorador" }} 👋", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
+                    Text("Pronto para descobrir algo novo?", color = Muted)
                 }
-                item {
-                    Text("Seus interesses", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(6.dp))
-                    if (interests.isEmpty()) Text("Você ainda não escolheu assuntos.", color = Muted)
-                    else FlowInterestChips(interests)
-                    Spacer(Modifier.height(10.dp))
-                    OutlinedButton(onClick = onEditInterests, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
-                        Icon(Icons.Default.Tune, null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text("Editar interesses")
-                    }
-                }
-                item {
-                    Text("Sua experiência", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                    ProfileOption("Artigos salvos", "Acesse seus favoritos", Icons.Default.Bookmark) { onTab("Salvos") }
-                    ProfileOption("Editar dados do perfil", "Nome e e-mail", Icons.Default.ManageAccounts, onEditProfile)
-                    ProfileOption("Personalização", "Escolha os assuntos do seu feed", Icons.Default.Tune, onEditInterests)
-                }
-                item {
-                    Surface(color = Color(0xFFFFF0D2), shape = RoundedCornerShape(12.dp)) {
-                        Text("Atenção: a autenticação online ainda não foi conectada. Este perfil de protótipo fica neste aparelho e não deve ser tratado como uma conta segura para publicação.", Modifier.padding(12.dp), color = Color(0xFF73521B), fontSize = 12.sp, lineHeight = 18.sp)
+                if (!profile.premium) {
+                    Box(Modifier.clip(RoundedCornerShape(100.dp)).background(Color(0xFFFFF2D9)).clickable { onOpenPremium() }.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                        Text("Premium ✨", color = Color(0xFF8A5A00), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     }
                 }
             }
-        } else {
-            LazyColumn(
-                Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(17.dp)
-            ) {
-                item {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+        }
+        item {
+            Card(Modifier.fillMaxWidth().clickable { onOpenProgress() }, shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Purple)) {
+                Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Seu progresso hoje", color = Color.White.copy(.85f), fontSize = 13.sp)
+                        Text("$points / 30 pontos", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                        Spacer(Modifier.height(8.dp))
+                        LinearProgressIndicator(progress = { (points / 30f).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape), color = Gold, trackColor = Color.White.copy(.25f))
+                        Spacer(Modifier.height(8.dp))
+                        Text(if (points >= 30) "Meta concluída! 🎉" else "🔥 ${progress.streak} dia(s) de sequência", color = Color.White, fontSize = 13.sp)
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Box(Modifier.size(62.dp).clip(CircleShape).background(Color.White.copy(.18f)), contentAlignment = Alignment.Center) { Text("🎯", fontSize = 28.sp) }
+                }
+            }
+        }
+        item { Text("Curiosidade do dia", fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = Ink) }
+        item { HeroCard(hero, profile, progress, onOpen, onSave) }
+        if (!profile.premium) {
+            item {
+                Card(Modifier.fillMaxWidth().clickable { onOpenPremium() }, shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1B3A))) {
+                    Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("C U R I O S A", color = Green, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
-                            Text(
-                                when (tab) { "Explorar" -> "Explore o desconhecido"; "Salvos" -> "Sua biblioteca"; else -> if (name.isNotBlank()) "Olá, ${name.substringBefore(" ")}." else "Um mundo inteiro para descobrir." },
-                                color = Ink, fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold
-                            )
+                            Text("Desbloqueie o CurioMundo Premium", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                            Spacer(Modifier.height(6.dp))
+                            Text("Todos os temas, curiosidades ilimitadas e coleções especiais. 7 dias grátis.", color = Color(0xFFD8D5F2), fontSize = 13.sp, lineHeight = 19.sp)
+                            Spacer(Modifier.height(10.dp))
+                            Text("R$ 19,90/mês após o teste", color = Gold, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         }
-                        IconButton(onClick = onEditProfile) {
-                            Box(Modifier.size(42.dp).clip(CircleShape).background(Color(0xFFE5EBDD)), contentAlignment = Alignment.Center) {
-                                Text(name.firstOrNull()?.uppercase() ?: "C", color = Green, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                            }
-                        }
-                    }
-                }
-                item {
-                    OutlinedTextField(
-                        value = search, onValueChange = onSearch, modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text("O que você quer descobrir?") },
-                        leadingIcon = { Icon(Icons.Default.Search, null) }, singleLine = true,
-                        shape = RoundedCornerShape(18.dp),
-                        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Green, unfocusedBorderColor = Color(0xFFE0E3DA), focusedContainerColor = Paper, unfocusedContainerColor = Paper)
-                    )
-                }
-                if (tab == "Início" && search.isBlank()) {
-                    item {
-                        Column(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Green)
-                                .clickable { openArticle(articles[1]) }.padding(22.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Text("✦  UMA DESCOBERTA PARA VOCÊ", color = Color(0xFFE3EBD9), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                            Text(if (interests.contains("Astronomia")) "Explore o universo das descobertas" else "O mundo é fascinante.", color = Color.White, fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold)
-                            Text("Ciência, histórias e personagens para todas as curiosidades.", color = Color(0xFFE3EBD9), fontSize = 14.sp)
-                            Text("Ler artigo completo  →", color = Gold, fontWeight = FontWeight.SemiBold)
-                        }
-                    }
-                    item {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Feito para seus interesses", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                            if (interests.isEmpty()) Text("Escolha temas no seu perfil para personalizar o feed.", color = Muted, fontSize = 12.sp)
-                            else LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                items(interests.toList()) { topic ->
-                                    Surface(color = Color(0xFFE4EDE1), shape = RoundedCornerShape(50.dp)) {
-                                        Text(topic, Modifier.padding(horizontal = 12.dp, vertical = 8.dp), color = Green, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                if (tab == "Início" && search.isBlank()) {
-                    item {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text("Conheça os guias do CurioMundo", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                            Text("Cada personagem acompanha você por um universo de descobertas.", color = Muted, fontSize = 12.sp)
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                item { MascotCard("🐙", "Octo", "Oceanos", Color(0xFFE8E0FF)) }
-                                item { MascotCard("🪐", "Cosmo", "Astronomia", Color(0xFFDDF5F2)) }
-                                item { MascotCard("🦖", "Dino", "Pré-história", Color(0xFFFFEBCB)) }
-                                item { MascotCard("🤖", "Byte", "Tecnologia", Color(0xFFE5E9FF)) }
-                            }
-                        }
-                    }
-                }
-                if ((tab == "Explorar" || tab == "Início") && search.isBlank()) {
-                    item {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text("Explore por assunto", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                items(listOf("Todos") + articles.map { it.category }.distinct()) { c ->
-                                    FilterChip(
-                                        selected = category == c, onClick = { onCategory(c) }, label = { Text(c) },
-                                        shape = RoundedCornerShape(50.dp),
-                                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Green, selectedLabelColor = Color.White)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-                item {
-                    Text(when (tab) { "Salvos" -> "Artigos salvos"; "Explorar" -> "Conhecimento para explorar"; else -> "Continue descobrindo" },
-                        color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                }
-                if (filtered.isEmpty()) {
-                    item {
-                        Column(Modifier.fillMaxWidth().padding(vertical = 30.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(if (tab == "Salvos") "🔖" else "🔎", fontSize = 36.sp)
-                            Text(if (tab == "Salvos") "Nenhum artigo salvo ainda" else "Nenhum artigo encontrado", color = Ink, fontWeight = FontWeight.Bold)
-                            Text("Explore os conteúdos e guarde seus favoritos.", color = Muted)
-                        }
-                    }
-                } else {
-                    items(filtered, key = { it.id }) { a ->
-                        ArticleCard(a, favorites.contains(a.id.toString()), { openArticle(a) }, { toggleFavorite(a) })
+                        Text("🔓", fontSize = 34.sp)
                     }
                 }
             }
         }
+        item { Text("Para você", fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = Ink) }
+        items(recommended) { a -> ArticleRow(a, profile, progress, onOpen, onSave) }
     }
 }
 
 @Composable
-private fun FlowInterestChips(interests: Set<String>) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        interests.chunked(2).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                row.forEach { item ->
-                    Surface(color = Color(0xFFE4EDE1), shape = RoundedCornerShape(50.dp)) {
-                        Text(item, Modifier.padding(horizontal = 10.dp, vertical = 7.dp), color = Green, fontSize = 12.sp)
-                    }
+fun HeroCard(a: Article, profile: Profile, progress: Progress, onOpen: (Article) -> Unit, onSave: (Article) -> Unit) {
+    val locked = a.premium && !profile.premium
+    Card(Modifier.fillMaxWidth().clickable { onOpen(a) }, shape = RoundedCornerShape(28.dp), colors = CardDefaults.cardColors(containerColor = Paper)) {
+        Column {
+            Box(Modifier.fillMaxWidth().height(170.dp).background(Brush.linearGradient(listOf(Color(0xFF7B5CFF), Color(0xFF2BC9B4)))), contentAlignment = Alignment.Center) {
+                Text(a.emoji, fontSize = 72.sp)
+                Row(Modifier.align(Alignment.TopStart).padding(14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Pill(a.category, Color.White.copy(.22f), Color.White)
+                    if (locked) Pill("Premium", Color(0xFFFFE6A8), Color(0xFF6A4500))
+                }
+                IconButton(onClick = { onSave(a) }, modifier = Modifier.align(Alignment.TopEnd).padding(6.dp)) {
+                    Icon(if (a.id.toString() in progress.saved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, null, tint = Color.White)
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun ProfileOption(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Paper).clickable(onClick = onClick).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, tint = Green, modifier = Modifier.size(23.dp))
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, color = Ink, fontWeight = FontWeight.SemiBold)
-            Text(subtitle, color = Muted, fontSize = 12.sp)
-        }
-        Icon(Icons.Default.ChevronRight, null, tint = Muted)
-    }
-}
-
-@Composable
-private fun MascotCard(emoji: String, name: String, subject: String, tint: Color) {
-    Column(
-        Modifier.width(116.dp).clip(RoundedCornerShape(20.dp)).background(tint).padding(12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(5.dp)
-    ) {
-        Box(Modifier.size(68.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.72f)), contentAlignment = Alignment.Center) {
-            Text(emoji, fontSize = 39.sp)
-        }
-        Text(name, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
-        Text(subject, color = Muted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-@Composable
-private fun ArticleCard(article: Article, favorite: Boolean, open: () -> Unit, toggle: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Paper).clickable(onClick = open).padding(15.dp),
-        horizontalArrangement = Arrangement.spacedBy(13.dp), verticalAlignment = Alignment.Top
-    ) {
-        Box(Modifier.size(76.dp).clip(RoundedCornerShape(17.dp)).background(Color(0xFFE8E7F7)), contentAlignment = Alignment.Center) {
-            Text(article.emoji, fontSize = 34.sp)
-        }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Text(article.category.uppercase(), color = Green, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-            Text(article.title, color = Ink, fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, maxLines = 3, overflow = TextOverflow.Ellipsis)
-            Text(article.summary, color = Muted, fontSize = 12.sp, lineHeight = 17.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.AccessTime, null, tint = Muted, modifier = Modifier.size(13.dp))
-                Spacer(Modifier.width(4.dp))
-                Text(article.minutes.toString() + " min de leitura", color = Muted, fontSize = 11.sp)
-                Spacer(Modifier.weight(1f))
-                IconButton(onClick = toggle, modifier = Modifier.size(28.dp)) {
-                    Icon(if (favorite) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, "Salvar artigo", tint = if (favorite) Green else Muted, modifier = Modifier.size(19.dp))
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ArticlePage(article: Article, favorite: Boolean, back: () -> Unit, toggleFavorite: () -> Unit, openArticle: (Article) -> Unit) {
-    Scaffold(
-        containerColor = Cream,
-        topBar = {
-            Row(Modifier.fillMaxWidth().background(Cream).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = back) { Icon(Icons.Default.ArrowBack, "Voltar", tint = Ink) }
-                Text("Leitura aprofundada", Modifier.weight(1f), color = Ink, fontWeight = FontWeight.SemiBold)
-                IconButton(onClick = toggleFavorite) {
-                    Icon(if (favorite) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, "Salvar", tint = Green)
-                }
-            }
-        }
-    ) { padding ->
-        LazyColumn(
-            Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(horizontal = 22.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(17.dp)
-        ) {
-            item {
-                Box(Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(26.dp)).background(Green), contentAlignment = Alignment.Center) {
-                    Text(article.emoji, fontSize = 78.sp)
-                }
-            }
-            item {
-                Text(article.category.uppercase(), color = Green, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-                Spacer(Modifier.height(7.dp))
-                Text(article.title, color = Ink, fontSize = 29.sp, lineHeight = 35.sp, fontWeight = FontWeight.ExtraBold)
-                Spacer(Modifier.height(10.dp))
-                Text(article.summary, color = Muted, fontSize = 16.sp, lineHeight = 24.sp)
+            Column(Modifier.padding(18.dp)) {
+                Text(a.title, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = Ink, lineHeight = 28.sp)
                 Spacer(Modifier.height(8.dp))
-                Text("${article.minutes} minutos de leitura • Artigo aprofundado", color = Muted, fontSize = 12.sp)
-                Spacer(Modifier.height(8.dp))
-                Text(article.intro, color = Ink, fontSize = 17.sp, lineHeight = 28.sp)
-            }
-            items(article.sections) { section ->
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(section.heading, color = Ink, fontSize = 21.sp, lineHeight = 27.sp, fontWeight = FontWeight.Bold)
-                    section.paragraphs.forEach { paragraph ->
-                        Text(paragraph, color = Ink, fontSize = 17.sp, lineHeight = 29.sp)
-                    }
+                Text(a.hook, color = Muted, fontSize = 14.sp, lineHeight = 21.sp)
+                Spacer(Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.AccessTime, null, tint = Muted, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp)); Text("${a.minutes} min", color = Muted, fontSize = 12.sp)
+                    Spacer(Modifier.width(12.dp))
+                    if (a.id.toString() in progress.read) { Icon(Icons.Default.CheckCircle, null, tint = Teal, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("Lido", color = Teal, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
+                    Spacer(Modifier.weight(1f))
+                    Text("Ler agora", color = Purple, fontWeight = FontWeight.Bold)
                 }
-            }
-            item {
-                Surface(color = Color(0xFFE4EDE1), shape = RoundedCornerShape(18.dp)) {
-                    Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("O que você precisa lembrar", color = Green, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                        article.keyTakeaways.forEach { takeaway ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.Top) {
-                                Icon(Icons.Default.CheckCircle, null, tint = Green, modifier = Modifier.size(18.dp))
-                                Text(takeaway, color = Ink, fontSize = 14.sp, lineHeight = 21.sp)
-                            }
-                        }
-                    }
-                }
-            }
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    HorizontalDivider(color = Color(0xFFE1E4DA))
-                    Text("FONTES E LEITURA COMPLEMENTAR", color = Green, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
-                    Text(article.source, color = Muted, fontSize = 13.sp, lineHeight = 21.sp)
-                    Text("Nota editorial: o CurioMundo deve revisar e validar as referências de cada artigo antes de disponibilizar a versão comercial.", color = Muted, fontSize = 11.sp, lineHeight = 17.sp)
-                }
-            }
-            item { Text("Continue descobrindo", color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold) }
-            items(articles.filter { it.id != article.id }.take(2)) { related ->
-                ArticleCard(related, false, { openArticle(related) }, {})
             }
         }
     }
 }
 
-
 @Composable
-private fun QuizPage(article: Article, onBack: () -> Unit, onFinish: (Int) -> Unit) {
-    val questions = remember(article.id) {
-        article.keyTakeaways.take(3).map { correct ->
-            val wrong = articles.filter { it.id != article.id }.flatMap { it.keyTakeaways }.filter { it != correct }.distinct().take(2)
-            QuizQuestion("Qual afirmação está de acordo com o artigo?", correct, (listOf(correct) + wrong).shuffled())
-        }
-    }
-    var questionIndex by remember(article.id) { mutableIntStateOf(0) }
-    var selected by remember(article.id, questionIndex) { mutableStateOf<String?>(null) }
-    var score by remember(article.id) { mutableIntStateOf(0) }
-    var answered by remember(article.id, questionIndex) { mutableStateOf(false) }
-    val current = questions.getOrNull(questionIndex)
-    Scaffold(containerColor = Cream, topBar = {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, "Voltar", tint = Ink) }
+fun ArticleRow(a: Article, profile: Profile, progress: Progress, onOpen: (Article) -> Unit, onSave: (Article) -> Unit) {
+    val locked = a.premium && !profile.premium
+    Card(Modifier.fillMaxWidth().clickable { onOpen(a) }, shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Paper)) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(74.dp).clip(RoundedCornerShape(18.dp)).background(SoftPurple), contentAlignment = Alignment.Center) { Text(a.emoji, fontSize = 34.sp) }
+            Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text("QUIZ DO CURIOMUNDO", color = Green, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                Text("Pergunta ${questionIndex + 1} de ${questions.size}", color = Ink, fontWeight = FontWeight.SemiBold)
-            }
-        }
-    }) { padding ->
-        if (current != null) LazyColumn(
-            Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(22.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            item {
-                LinearProgressIndicator(
-                    progress = { (questionIndex + 1).toFloat() / questions.size.coerceAtLeast(1) },
-                    modifier = Modifier.fillMaxWidth().height(7.dp).clip(CircleShape),
-                    color = Green,
-                    trackColor = Color(0xFFE2DDF7)
-                )
-            }
-            item {
-                Text(article.title, color = Muted, fontSize = 13.sp)
-                Spacer(Modifier.height(8.dp))
-                Text(current.prompt, color = Ink, fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.ExtraBold)
-            }
-            items(current.options) { option ->
-                val isCorrect = option == current.answer
-                val optionColor = when {
-                    answered && isCorrect -> Color(0xFFDDF4E9)
-                    answered && selected == option && !isCorrect -> Color(0xFFFFE5E5)
-                    selected == option -> Color(0xFFE8E1FF)
-                    else -> Paper
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(a.category.uppercase(), color = Purple, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    if (locked) { Spacer(Modifier.width(8.dp)); Icon(Icons.Default.Lock, null, tint = Color(0xFFB07A00), modifier = Modifier.size(13.dp)); Spacer(Modifier.width(2.dp)); Text("Premium", color = Color(0xFFB07A00), fontSize = 10.sp, fontWeight = FontWeight.Bold) }
                 }
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp)).background(optionColor)
-                        .clickable(enabled = !answered) { selected = option }.padding(15.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    RadioButton(selected == option, onClick = { if (!answered) selected = option }, enabled = !answered)
-                    Text(option, color = Ink, fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.weight(1f))
-                }
+                Spacer(Modifier.height(4.dp))
+                Text(a.title, fontWeight = FontWeight.Bold, color = Ink, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 20.sp)
+                Spacer(Modifier.height(4.dp))
+                Text("${a.minutes} min de leitura", color = Muted, fontSize = 12.sp)
             }
-            if (answered) item {
-                Surface(color = Color(0xFFE4EDE1), shape = RoundedCornerShape(15.dp)) {
-                    Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text(if (selected == current.answer) "Muito bem! Resposta correta." else "Vamos aprender com a resposta.", color = Green, fontWeight = FontWeight.Bold)
-                        Text(current.answer, color = Ink, fontSize = 13.sp, lineHeight = 19.sp)
-                    }
-                }
-            }
-            item {
-                Button(
-                    onClick = {
-                        if (!answered) {
-                            if (selected == current.answer) score += 1
-                            answered = true
-                        } else if (questionIndex < questions.lastIndex) {
-                            questionIndex += 1
-                        } else {
-                            onFinish(score)
-                        }
-                    },
-                    enabled = answered || selected != null,
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    shape = RoundedCornerShape(16.dp)
-                ) {
-                    Text(when {
-                        !answered -> "Conferir resposta"
-                        questionIndex < questions.lastIndex -> "Próxima pergunta"
-                        else -> "Ver resultado"
-                    })
-                }
-            }
+            IconButton(onClick = { onSave(a) }) { Icon(if (a.id.toString() in progress.saved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, null, tint = Purple) }
         }
     }
 }
 
-private data class QuizQuestion(val prompt: String, val answer: String, val options: List<String>)
-
+@Composable fun Pill(text: String, bg: Color, fg: Color) {
+    Box(Modifier.clip(RoundedCornerShape(100.dp)).background(bg).padding(horizontal = 10.dp, vertical = 5.dp)) { Text(text, color = fg, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+}
 @Composable
-private fun QuizResultPage(article: Article, score: Int, onContinue: () -> Unit) {
-    Column(
-        Modifier.fillMaxSize().background(Cream).padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Box(Modifier.size(104.dp).clip(CircleShape).background(Color(0xFFE7E0FF)), contentAlignment = Alignment.Center) {
-            Text(if (score == 3) "🏆" else if (score >= 2) "⭐" else "🌱", fontSize = 52.sp)
+fun ExploreTab(profile: Profile, progress: Progress, padding: PaddingValues, category: String, onCategory: (String) -> Unit, search: String, onSearch: (String) -> Unit, onOpen: (Article) -> Unit, onSave: (Article) -> Unit) {
+    val cats = listOf("Todos") + articles.map { it.category }.distinct()
+    val filtered = articles.filter { (category == "Todos" || it.category == category) && (search.isBlank() || it.title.contains(search, true) || it.hook.contains(search, true) || it.category.contains(search, true)) }
+    LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        item { Text("Explorar", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = Ink); Text("Escolha um tema e mergulhe.", color = Muted) }
+        item {
+            OutlinedTextField(value = search, onValueChange = onSearch, modifier = Modifier.fillMaxWidth(), placeholder = { Text("Buscar curiosidades...") },
+                leadingIcon = { Icon(Icons.Default.Search, null) }, singleLine = true, shape = RoundedCornerShape(18.dp),
+                colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = Paper, unfocusedContainerColor = Paper, focusedBorderColor = Purple))
         }
-        Spacer(Modifier.height(22.dp))
-        Text("Aprendizado concluído!", color = Ink, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
-        Text(article.title, color = Muted, fontSize = 14.sp)
-        Spacer(Modifier.height(12.dp))
-        Text("$score de 3 respostas corretas", color = Green, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-        Text("+${score * 10} pontos para sua meta diária", color = Ink, fontSize = 15.sp)
-        Spacer(Modifier.height(24.dp))
-        Button(onClick = onContinue, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(17.dp)) {
-            Text("Ver meu progresso")
+        item {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(cats) { c -> FilterChip(selected = c == category, onClick = { onCategory(c) }, label = { Text(c) },
+                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Purple, selectedLabelColor = Color.White)) }
+            }
         }
+        items(filtered) { a -> ArticleRow(a, profile, progress, onOpen, onSave) }
+        if (filtered.isEmpty()) item { Text("Nenhuma curiosidade encontrada.", color = Muted, modifier = Modifier.padding(12.dp)) }
     }
 }
 
 @Composable
-private fun ProgressPage(learning: LearningState, onOpenArticle: (Article) -> Unit, onBackToFeed: () -> Unit) {
-    val todayPoints = if (learning.dailyPointsDate == todayKey()) learning.dailyPoints else 0
-    val goal = 30
-    val completed = learning.completedArticles.size
-    val quizCount = learning.completedQuizzes.size
-    val categoryCount = articles.filter { learning.completedArticles.contains(it.id.toString()) }.map { it.category }.distinct().size
-    val achievements = listOf(
-        "Primeira descoberta" to (completed >= 1),
-        "Leitor curioso" to (completed >= 5),
-        "Mente afiada" to (quizCount >= 3),
-        "Explorador do conhecimento" to (categoryCount >= 4)
-    )
-    LazyColumn(
-        Modifier.fillMaxSize().background(Cream),
-        contentPadding = PaddingValues(22.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        item {
-            Text("SEU CURIOMUNDO", color = Green, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
-            Text("Seu progresso", color = Ink, fontSize = 29.sp, fontWeight = FontWeight.ExtraBold)
-            Text("Pequenas descobertas constroem grandes conhecimentos.", color = Muted, fontSize = 14.sp)
-        }
-        item {
-            Surface(color = Green, shape = RoundedCornerShape(22.dp)) {
-                Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text("Meta diária", color = Color.White.copy(alpha = .8f), fontSize = 13.sp)
-                            Text("$todayPoints de $goal pontos", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-                        }
-                        Text("🎯", fontSize = 34.sp)
+fun SavedTab(profile: Profile, progress: Progress, padding: PaddingValues, onOpen: (Article) -> Unit, onSave: (Article) -> Unit) {
+    val saved = articles.filter { it.id.toString() in progress.saved }
+    LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        item { Text("Salvos", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = Ink); Text("Suas curiosidades favoritas em um só lugar.", color = Muted) }
+        if (saved.isEmpty()) {
+            item {
+                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Paper)) {
+                    Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("🔖", fontSize = 40.sp); Spacer(Modifier.height(10.dp))
+                        Text("Nada salvo ainda", fontWeight = FontWeight.Bold, color = Ink)
+                        Text("Toque no marcador para guardar o que quiser reler.", color = Muted, fontSize = 13.sp)
                     }
-                    LinearProgressIndicator(
-                        progress = { (todayPoints.toFloat() / goal).coerceIn(0f, 1f) },
-                        modifier = Modifier.fillMaxWidth().height(9.dp).clip(CircleShape),
-                        color = Gold,
-                        trackColor = Color.White.copy(alpha = .25f)
-                    )
-                    Text(if (todayPoints >= goal) "Meta diária concluída! Excelente trabalho." else "Ganhe 10 pontos por resposta correta.", color = Color.White, fontSize = 12.sp)
+                }
+            }
+        } else items(saved) { a -> ArticleRow(a, profile, progress, onOpen, onSave) }
+    }
+}
+
+@Composable
+fun ProfileTab(profile: Profile, progress: Progress, padding: PaddingValues, onOpenPremium: () -> Unit, onEditInterests: () -> Unit, onOpenProgress: () -> Unit) {
+    LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        item { Text("Perfil", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = Ink) }
+        item {
+            Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Paper)) {
+                Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(58.dp).clip(CircleShape).background(SoftPurple), contentAlignment = Alignment.Center) { Text(profile.name.firstOrNull()?.uppercase() ?: "C", color = Purple, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp) }
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(profile.name.ifBlank { "Explorador" }, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Ink)
+                        Text(if (profile.premium) "Plano Premium ativo" else "Plano gratuito", color = if (profile.premium) Teal else Muted, fontSize = 13.sp)
+                    }
+                    if (profile.premium) Icon(Icons.Default.WorkspacePremium, null, tint = Gold)
                 }
             }
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                StatTile("🔥", "${learning.currentStreak}", "dias seguidos", Modifier.weight(1f))
-                StatTile("📚", "$completed", "leituras", Modifier.weight(1f))
-                StatTile("🧠", "$quizCount", "quizzes", Modifier.weight(1f))
+                StatBox("📚", "${progress.read.size}", "lidas", Modifier.weight(1f))
+                StatBox("🔥", "${progress.streak}", "dias", Modifier.weight(1f))
+                StatBox("⭐", "${progress.quizDone.size}", "quizzes", Modifier.weight(1f))
             }
         }
         item {
-            Text("Calendário de consistência", color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            Text("A sequência é atualizada quando você conclui um quiz em um novo dia.", color = Muted, fontSize = 12.sp)
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.fillMaxWidth()) {
-                val calendar = Calendar.getInstance()
-                calendar.add(Calendar.DAY_OF_YEAR, -6)
-                repeat(7) {
-                    val key = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(calendar.time)
-                    val active = key == learning.lastActivityDate
-                    Column(
-                        Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
-                            .background(if (active) Color(0xFFDDF4E9) else Paper).padding(vertical = 10.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(SimpleDateFormat("EE", Locale("pt", "BR")).format(calendar.time).take(1).uppercase(), color = Muted, fontSize = 10.sp)
-                        Text(SimpleDateFormat("dd", Locale.US).format(calendar.time), color = Ink, fontWeight = FontWeight.Bold)
-                        Text(if (active) "✓" else "·", color = if (active) Color(0xFF20856A) else Muted)
-                    }
-                    calendar.add(Calendar.DAY_OF_YEAR, 1)
-                }
-            }
-        }
-        item {
-            Text("Conquistas", color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            achievements.forEach { (title, unlocked) ->
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp))
-                        .background(if (unlocked) Color(0xFFFFF0D2) else Paper).padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Text(if (unlocked) "🏅" else "🔒", fontSize = 25.sp)
+            Card(Modifier.fillMaxWidth().clickable { onOpenPremium() }, shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = if (profile.premium) SoftTeal else Color(0xFF1E1B3A))) {
+                Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(title, color = Ink, fontWeight = FontWeight.Bold)
-                        Text(if (unlocked) "Conquista desbloqueada" else "Continue lendo e respondendo quizzes", color = Muted, fontSize = 12.sp)
+                        Text(if (profile.premium) "Você é Premium ✨" else "CurioMundo Premium", color = if (profile.premium) Ink else Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                        Text(if (profile.premium) "Acesso completo liberado." else "Teste grátis de 7 dias. Planos a partir de R$ 19,90/mês.", color = if (profile.premium) Muted else Color(0xFFD8D5F2), fontSize = 13.sp)
                     }
+                    Icon(Icons.Default.ChevronRight, null, tint = if (profile.premium) Ink else Color.White)
                 }
-                Spacer(Modifier.height(8.dp))
             }
         }
+        item { SettingsRow("🎯", "Meus interesses", profile.interests.joinToString(", ").ifBlank { "Escolher assuntos" }, onEditInterests) }
+        item { SettingsRow("📈", "Meu progresso", "Pontos, sequência e conquistas", onOpenProgress) }
         item {
-            Text("Continue aprendendo", color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            val next = articles.firstOrNull { !learning.completedArticles.contains(it.id.toString()) } ?: articles.first()
-            ArticleCard(next, false, { onOpenArticle(next) }, {})
-            TextButton(onClick = onBackToFeed, modifier = Modifier.fillMaxWidth()) { Text("Voltar ao feed") }
+            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8E8))) {
+                Row(Modifier.padding(14.dp)) {
+                    Text("ℹ️", modifier = Modifier.padding(end = 10.dp))
+                    Text("A assinatura é processada pela Google Play e pode ser cancelada a qualquer momento na sua conta. Seu progresso de leitura fica salvo neste aparelho.", color = Color(0xFF6A5200), fontSize = 12.sp, lineHeight = 18.sp)
+                }
+            }
+        }
+    }
+}
+
+@Composable fun StatBox(emoji: String, value: String, label: String, modifier: Modifier) {
+    Card(modifier, shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Paper)) {
+        Column(Modifier.padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(emoji, fontSize = 22.sp); Text(value, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, color = Ink); Text(label, color = Muted, fontSize = 12.sp)
+        }
+    }
+}
+@Composable fun SettingsRow(icon: String, title: String, subtitle: String, onClick: () -> Unit) {
+    Card(Modifier.fillMaxWidth().clickable { onClick() }, shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Paper)) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(icon, fontSize = 22.sp); Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) { Text(title, fontWeight = FontWeight.Bold, color = Ink); Text(subtitle, color = Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            Icon(Icons.Default.ChevronRight, null, tint = Muted)
+        }
+    }
+}
+@Composable
+fun ArticleScreen(article: Article, saved: Boolean, onBack: () -> Unit, onSave: () -> Unit, onReadDone: () -> Unit) {
+    val context = LocalContext.current
+    val sources = article.sources.ifEmpty { sourceHints[article.category].orEmpty() }
+    Scaffold(
+        containerColor = Cream,
+        topBar = {
+            Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Voltar") }
+                Spacer(Modifier.weight(1f))
+                IconButton(onClick = {
+                    val send = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, "${article.title}\n\n${article.hook}\n\nDescoberto no CurioMundo.")
+                    }
+                    context.startActivity(Intent.createChooser(send, "Compartilhar curiosidade"))
+                }) { Icon(Icons.Default.Share, "Compartilhar", tint = Muted) }
+                IconButton(onClick = onSave) { Icon(if (saved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, if (saved) "Remover dos salvos" else "Salvar", tint = Purple) }
+            }
+        },
+        bottomBar = {
+            Box(Modifier.fillMaxWidth().background(Cream).navigationBarsPadding().padding(16.dp)) {
+                Button(onClick = onReadDone, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(18.dp), colors = ButtonDefaults.buttonColors(containerColor = Purple)) {
+                    Text("Li e quero fazer o quiz", fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    ) { padding ->
+        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 30.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            item {
+                Box(Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(28.dp)).background(Brush.linearGradient(listOf(Color(0xFF7B5CFF), Color(0xFF2BC9B4)))), contentAlignment = Alignment.Center) {
+                    Text(article.emoji, fontSize = 76.sp)
+                }
+            }
+            item {
+                Pill(article.category, SoftPurple, Purple)
+                Spacer(Modifier.height(10.dp))
+                Text(article.title, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = Ink, lineHeight = 36.sp)
+                Spacer(Modifier.height(8.dp))
+                Text(article.hook, color = Muted, fontSize = 16.sp, lineHeight = 24.sp)
+                Spacer(Modifier.height(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Default.AccessTime, null, tint = Muted, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("${article.minutes} min de leitura", color = Muted, fontSize = 13.sp) }
+            }
+            items(article.sections) { s ->
+                Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Paper)) {
+                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(s.heading, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = Ink)
+                        s.body.forEach { p -> Text(p, color = Ink, fontSize = 15.sp, lineHeight = 24.sp) }
+                    }
+                }
+            }
+            item {
+                Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = SoftTeal)) {
+                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("Para lembrar", fontWeight = FontWeight.ExtraBold, color = Ink, fontSize = 18.sp)
+                        article.takeaways.forEach { t -> Row { Text("• ", color = Teal, fontWeight = FontWeight.Bold); Text(t, color = Ink, fontSize = 14.sp, lineHeight = 21.sp) } }
+                    }
+                }
+            }
+            if (sources.isNotEmpty()) {
+                item {
+                    Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Paper)) {
+                        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("Para ir mais longe", fontWeight = FontWeight.Bold, color = Ink, fontSize = 16.sp)
+                            sources.forEach { source -> Text("• $source", color = Muted, fontSize = 13.sp, lineHeight = 19.sp) }
+                            Spacer(Modifier.height(4.dp))
+                            Text("Conteúdo educativo. Consulte as fontes para detalhes e atualizações.", color = Muted, fontSize = 11.sp, lineHeight = 16.sp)
+                        }
+                    }
+                }
+            }
+            item { Spacer(Modifier.height(10.dp)) }
         }
     }
 }
 
 @Composable
-private fun StatTile(emoji: String, value: String, label: String, modifier: Modifier = Modifier) {
-    Column(modifier.clip(RoundedCornerShape(16.dp)).background(Paper).padding(13.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(emoji, fontSize = 21.sp)
-        Text(value, color = Ink, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-        Text(label, color = Muted, fontSize = 10.sp)
+fun QuizScreen(article: Article, onBack: () -> Unit, onFinish: (Int) -> Unit) {
+    val questions = remember(article.id) {
+        val otherTakeaways = articles.filter { it.id != article.id }.map { it.takeaways.first() }.distinct()
+        val otherDetails = articles.filter { it.id != article.id }.map { it.takeaways.last() }.distinct()
+        listOf(
+            QuizQuestion(
+                "Qual é a ideia principal desta curiosidade?",
+                (listOf(article.takeaways.first()) + otherTakeaways.take(2)).distinct().shuffled(),
+                article.takeaways.first()
+            ),
+            QuizQuestion(
+                "Sobre qual tema é este conteúdo?",
+                (listOf(article.category) + articles.map { it.category }.filter { it != article.category }.distinct().take(2)).shuffled(),
+                article.category
+            ),
+            QuizQuestion(
+                "Qual detalhe aparece no texto?",
+                (listOf(article.takeaways.last()) + otherDetails.take(2)).distinct().shuffled(),
+                article.takeaways.last()
+            )
+        )
+    }
+    var index by remember { mutableIntStateOf(0) }
+    var selected by remember { mutableStateOf<String?>(null) }
+    var checked by remember { mutableStateOf(false) }
+    var score by remember { mutableIntStateOf(0) }
+    val q = questions[index]
+    val correct = selected == q.answer
+
+    Scaffold(containerColor = Cream, topBar = {
+        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Voltar") }
+            Column(Modifier.weight(1f)) {
+                Text("QUIZ DO CURIOMUNDO", color = Purple, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                Text("Pergunta ${index + 1} de ${questions.size}", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Ink)
+            }
+            Text("$score/${questions.size}", color = Muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        }
+    }) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding).navigationBarsPadding().padding(20.dp)) {
+            LinearProgressIndicator(progress = { (index + 1) / questions.size.toFloat() }, modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape), color = Purple, trackColor = Color(0xFFDCD5FF))
+            Spacer(Modifier.height(24.dp))
+            Text(q.prompt, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = Ink, lineHeight = 30.sp)
+            Spacer(Modifier.height(18.dp))
+            q.options.forEach { opt ->
+                val isSelected = selected == opt
+                val isRight = checked && opt == q.answer
+                val isWrong = checked && isSelected && opt != q.answer
+                val background = when {
+                    isRight -> Color(0xFFE4F8EF)
+                    isWrong -> Color(0xFFFFE8E8)
+                    isSelected -> SoftPurple
+                    else -> Paper
+                }
+                val borderColor = when {
+                    isRight -> Teal
+                    isWrong -> Color(0xFFE05B5B)
+                    isSelected -> Purple
+                    else -> Color(0xFFE6E2F8)
+                }
+                Card(
+                    Modifier.fillMaxWidth().padding(bottom = 10.dp)
+                        .clickable(enabled = !checked) { selected = opt },
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = background),
+                    border = androidx.compose.foundation.BorderStroke(if (isSelected || isRight || isWrong) 2.dp else 1.dp, borderColor)
+                ) {
+                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = isSelected, onClick = { if (!checked) selected = opt })
+                        Spacer(Modifier.width(8.dp))
+                        Text(opt, color = Ink, fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.weight(1f))
+                        if (isRight) Text("✓", color = Teal, fontWeight = FontWeight.Bold)
+                        if (isWrong) Text("×", color = Color(0xFFE05B5B), fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+            if (checked) {
+                Card(
+                    Modifier.fillMaxWidth().padding(top = 6.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = if (correct) SoftTeal else Color(0xFFFFF3E0))
+                ) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(if (correct) "Isso mesmo! 🎉" else "Quase lá!", fontWeight = FontWeight.ExtraBold, color = Ink)
+                        Text(if (correct) "Você ganhou 10 pontos." else "A resposta certa é: ${q.answer}", color = Ink, fontSize = 14.sp, lineHeight = 20.sp)
+                    }
+                }
+            }
+            Spacer(Modifier.weight(1f))
+            Button(
+                onClick = {
+                    if (!checked) {
+                        checked = true
+                        if (correct) score += 1
+                    } else if (index < questions.lastIndex) {
+                        index++
+                        selected = null
+                        checked = false
+                    } else {
+                        onFinish(score)
+                    }
+                },
+                enabled = selected != null,
+                modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(18.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Purple)
+            ) {
+                Text(
+                    when {
+                        !checked -> "Conferir resposta"
+                        index < questions.lastIndex -> "Próxima pergunta"
+                        else -> "Ver resultado"
+                    },
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun ResultScreen(article: Article, score: Int, points: Int, onProgress: () -> Unit, onHome: () -> Unit) {
+    val msg = when (score) { 3 -> "Perfeito!"; 2 -> "Muito bom!"; else -> "Boa! Cada curiosidade conta." }
+    Column(
+        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(SoftPurple, Cream)))
+            .statusBarsPadding().navigationBarsPadding().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(if (score == 3) "🏆" else "✨", fontSize = 64.sp)
+        Spacer(Modifier.height(16.dp))
+        Text(msg, fontSize = 32.sp, fontWeight = FontWeight.ExtraBold, color = Ink, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(8.dp))
+        Text("Você acertou $score de 3", color = Muted, fontSize = 16.sp)
+        Spacer(Modifier.height(18.dp))
+        Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Paper)) {
+            Column(Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(if (points > 0) "+$points pontos" else "Quiz concluído", color = Purple, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
+                Spacer(Modifier.height(4.dp))
+                Text("Curiosidade: ${article.title}", color = Muted, fontSize = 13.sp, textAlign = TextAlign.Center, lineHeight = 18.sp)
+            }
+        }
+        Spacer(Modifier.height(28.dp))
+        Button(onClick = onProgress, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(18.dp), colors = ButtonDefaults.buttonColors(containerColor = Purple)) { Text("Ver meu progresso", fontWeight = FontWeight.Bold) }
+        Spacer(Modifier.height(10.dp))
+        OutlinedButton(onClick = onHome, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(18.dp)) { Text("Voltar para o início") }
+    }
+}
+
+private data class Achievement(
+    val emoji: String,
+    val title: String,
+    val description: String,
+    val unlocked: Boolean
+)
+
+private fun achievementsFor(progress: Progress, readCategories: Int): List<Achievement> = listOf(
+    Achievement("🌱", "Primeiro passo", "Conclua sua primeira leitura", progress.read.isNotEmpty()),
+    Achievement("📚", "Leitor curioso", "Leia 5 curiosidades", progress.read.size >= 5),
+    Achievement("🧠", "Mente afiada", "Conclua 5 quizzes", progress.quizDone.size >= 5),
+    Achievement("🔥", "Sequência de 3", "Mantenha 3 dias seguidos", progress.streak >= 3),
+    Achievement("🏆", "Sequência de 7", "Mantenha 7 dias seguidos", progress.streak >= 7),
+    Achievement("🧭", "Explorador", "Leia sobre 3 temas diferentes", readCategories >= 3),
+    Achievement("🔖", "Colecionador", "Salve 3 curiosidades", progress.saved.size >= 3),
+    Achievement("💎", "Mestre do CurioMundo", "Leia 12 curiosidades", progress.read.size >= 12)
+)
+
+@Composable
+fun ProgressScreen(
+    progress: Progress,
+    isPremium: Boolean,
+    interests: Set<String>,
+    onBack: () -> Unit,
+    onOpen: (Article) -> Unit,
+    onSave: (Article) -> Unit,
+    onOpenPremium: () -> Unit
+) {
+    val today = todayKey()
+    val points = if (progress.pointsDay == today) progress.dailyPoints else 0
+    val readCategories = articles.filter { it.id.toString() in progress.read }.map { it.category }.distinct().size
+    val achievements = achievementsFor(progress, readCategories)
+    val unlocked = achievements.count { it.unlocked }
+    val nextUp = articles.filter { it.id.toString() !in progress.read }
+        .sortedByDescending { it.category in interests }
+        .take(3)
+
+    LazyColumn(
+        Modifier.fillMaxSize().background(Cream),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        item {
+            Row(Modifier.fillMaxWidth().statusBarsPadding(), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Voltar") }
+                Column(Modifier.weight(1f)) {
+                    Text("Seu progresso", color = Ink, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("Cada dia conta.", color = Muted, fontSize = 13.sp)
+                }
+            }
+        }
+        item {
+            Card(shape = RoundedCornerShape(26.dp), colors = CardDefaults.cardColors(containerColor = Purple)) {
+                Column(Modifier.padding(20.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Meta de hoje", color = Color.White.copy(.85f), fontSize = 13.sp)
+                            Text("$points de 30 pontos", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
+                        }
+                        Box(Modifier.size(58.dp).clip(CircleShape).background(Color.White.copy(.18f)), contentAlignment = Alignment.Center) {
+                            Text(if (points >= 30) "🏆" else "🎯", fontSize = 26.sp)
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    LinearProgressIndicator(
+                        progress = { (points / 30f).coerceIn(0f, 1f) },
+                        modifier = Modifier.fillMaxWidth().height(9.dp).clip(CircleShape),
+                        color = Gold,
+                        trackColor = Color.White.copy(.25f)
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        if (points >= 30) "Meta concluída! Volte amanhã para manter a sequência."
+                        else "Leia uma curiosidade e faça o quiz para somar pontos.",
+                        color = Color.White.copy(.9f),
+                        fontSize = 13.sp,
+                        lineHeight = 19.sp
+                    )
+                }
+            }
+        }
+        item {
+            Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Paper)) {
+                Column(Modifier.padding(16.dp)) {
+                    Text("Últimos 7 dias", fontWeight = FontWeight.Bold, color = Ink)
+                    Spacer(Modifier.height(12.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        lastSevenDays(progress).forEach { day ->
+                            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(day.label, color = if (day.today) Purple else Muted, fontSize = 11.sp, fontWeight = if (day.today) FontWeight.Bold else FontWeight.Normal)
+                                Spacer(Modifier.height(5.dp))
+                                Box(
+                                    Modifier.size(34.dp).clip(CircleShape)
+                                        .background(if (day.active) Teal else Color(0xFFF0EEF8)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(if (day.active) "✓" else "", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    Text("🔥 Sequência atual: ${progress.streak} dia(s)", color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                StatBox("📚", "${progress.read.size}", "lidas", Modifier.weight(1f))
+                StatBox("⭐", "${progress.quizDone.size}", "quizzes", Modifier.weight(1f))
+                StatBox("🔖", "${progress.saved.size}", "salvas", Modifier.weight(1f))
+            }
+        }
+        item {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("Conquistas", fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = Ink, modifier = Modifier.weight(1f))
+                Text("$unlocked de ${achievements.size}", color = Muted, fontSize = 13.sp)
+            }
+        }
+        items(achievements.chunked(2)) { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                row.forEach { achievement -> AchievementCard(achievement, Modifier.weight(1f)) }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+        if (!isPremium) {
+            item {
+                Card(Modifier.fillMaxWidth().clickable { onOpenPremium() }, shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1B3A))) {
+                    Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Vá além no CurioMundo", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                            Text("Desbloqueie todas as curiosidades e coleções especiais.", color = Color(0xFFD8D5F2), fontSize = 13.sp, lineHeight = 19.sp)
+                        }
+                        Icon(Icons.Default.WorkspacePremium, null, tint = Gold)
+                    }
+                }
+            }
+        }
+        if (nextUp.isNotEmpty()) {
+            item { Text("Continue aprendendo", fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = Ink) }
+            items(nextUp) { article ->
+                ArticleRow(
+                    a = article,
+                    profile = Profile(name = "", interests = interests, premium = isPremium, onboardingDone = true),
+                    progress = progress,
+                    onOpen = onOpen,
+                    onSave = onSave
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AchievementCard(achievement: Achievement, modifier: Modifier) {
+    Card(
+        modifier.heightIn(min = 142.dp),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = if (achievement.unlocked) Paper else Color(0xFFF2F0F9))
+    ) {
+        Column(Modifier.padding(14.dp)) {
+            Box(
+                Modifier.size(38.dp).clip(CircleShape)
+                    .background(if (achievement.unlocked) SoftTeal else Color(0xFFE5E2EF)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(if (achievement.unlocked) achievement.emoji else "🔒", fontSize = 19.sp)
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(achievement.title, fontWeight = FontWeight.Bold, color = if (achievement.unlocked) Ink else Muted, fontSize = 13.sp, maxLines = 2)
+            Spacer(Modifier.height(3.dp))
+            Text(achievement.description, color = Muted, fontSize = 11.sp, lineHeight = 15.sp, maxLines = 2)
+        }
+    }
+}
+
+@Composable
+fun PremiumScreen(
+    isPremium: Boolean,
+    products: List<PremiumProduct>,
+    billingReady: Boolean,
+    status: String?,
+    pendingTitle: String?,
+    onPurchase: (PremiumPlan) -> Unit,
+    onRestore: () -> Unit,
+    onRefresh: () -> Unit,
+    onManage: () -> Unit,
+    onDemoUnlock: () -> Unit,
+    onClose: () -> Unit,
+    onContinue: () -> Unit
+) {
+    val context = LocalContext.current
+    var selectedPlan by remember { mutableStateOf(PremiumPlan.ANNUAL) }
+    var legalDoc by remember { mutableStateOf<String?>(null) }
+    val selectedProduct = products.firstOrNull { it.plan == selectedPlan }
+    val debugBuild = BuildConfig.DEBUG
+    val displayPrice = selectedProduct?.price ?: if (debugBuild) selectedPlan.fallbackPrice else "—"
+    val hasTrial = selectedProduct?.trialDays != null
+
+    fun openUrl(url: String) {
+        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+    }
+
+    if (isPremium) {
+        Column(
+            Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF1E1B3A), Purple, Color(0xFF2BC9B4))))
+                .statusBarsPadding().navigationBarsPadding().padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                IconButton(onClick = onClose) { Icon(Icons.Default.Close, "Fechar", tint = Color.White) }
+            }
+            Box(Modifier.size(92.dp).clip(CircleShape).background(Color.White.copy(.16f)), contentAlignment = Alignment.Center) {
+                Icon(Icons.Default.WorkspacePremium, null, tint = Gold, modifier = Modifier.size(48.dp))
+            }
+            Spacer(Modifier.height(18.dp))
+            Text("Você é Premium ✨", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(8.dp))
+            Text("Todas as curiosidades, temas e coleções estão liberados.", color = Color.White.copy(.88f), fontSize = 15.sp, textAlign = TextAlign.Center, lineHeight = 22.sp)
+            if (pendingTitle != null) {
+                Spacer(Modifier.height(18.dp))
+                Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White.copy(.14f))) {
+                    Column(Modifier.padding(14.dp)) {
+                        Text("Você estava lendo", color = Color.White.copy(.7f), fontSize = 11.sp)
+                        Text(pendingTitle, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 19.sp)
+                    }
+                }
+            }
+            Spacer(Modifier.height(28.dp))
+            Button(onClick = onContinue, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(18.dp), colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = PurpleDark)) {
+                Text(if (pendingTitle != null) "Continuar lendo" else "Explorar curiosidades", fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.height(8.dp))
+            TextButton(onClick = onManage) { Text("Gerenciar assinatura na Google Play", color = Color.White.copy(.9f)) }
+        }
+        return
+    }
+
+    Column(
+        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFF7F5FF), Color(0xFFEAFBF8), Cream)))
+            .statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 8.dp)
+    ) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            IconButton(onClick = onClose) { Icon(Icons.Default.Close, "Fechar", tint = Muted) }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(Purple), contentAlignment = Alignment.Center) {
+                Text("C", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
+            }
+            Spacer(Modifier.width(12.dp))
+            Column {
+                Text("CURIO MUNDO PREMIUM", color = Purple, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.3.sp)
+                Text("Um mundo inteiro para descobrir.", color = Muted, fontSize = 13.sp)
+            }
+        }
+        Spacer(Modifier.height(24.dp))
+        Text("O mundo inteiro,\nsem limites.", fontSize = 36.sp, fontWeight = FontWeight.ExtraBold, color = Ink, lineHeight = 41.sp)
+        Spacer(Modifier.height(10.dp))
+        Text("Leia todas as curiosidades, avance nos temas e guarde suas descobertas favoritas.", color = Muted, fontSize = 15.sp, lineHeight = 22.sp)
+        Spacer(Modifier.height(20.dp))
+        PremiumBenefit("🔓", "Todas as curiosidades", "Acesso completo ao catálogo e às coleções especiais.")
+        PremiumBenefit("🧠", "Aprendizado sem pausa", "Novos conteúdos e quizzes para manter o hábito.")
+        PremiumBenefit("🔖", "Sua biblioteca", "Salve histórias para reler quando quiser.")
+        PremiumBenefit("🚫", "Sem anúncios", "Uma experiência limpa, feita para concentração.")
+        Spacer(Modifier.height(20.dp))
+        PremiumPlan.entries.forEach { plan ->
+            val product = products.firstOrNull { it.plan == plan }
+            val price = product?.price ?: if (debugBuild) plan.fallbackPrice else "—"
+            val selected = plan == selectedPlan
+            Card(
+                Modifier.fillMaxWidth().padding(bottom = 10.dp).clickable { selectedPlan = plan },
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = if (selected) SoftPurple else Paper),
+                border = androidx.compose.foundation.BorderStroke(if (selected) 2.dp else 1.dp, if (selected) Purple else Color(0xFFE6E2F8))
+            ) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(selected = selected, onClick = { selectedPlan = plan })
+                    Spacer(Modifier.width(8.dp))
+                    Column(Modifier.weight(1f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(plan.title, fontWeight = FontWeight.ExtraBold, color = Ink, fontSize = 17.sp)
+                            if (plan.badge != null) {
+                                Spacer(Modifier.width(8.dp))
+                                Box(Modifier.clip(RoundedCornerShape(100.dp)).background(Gold.copy(.35f)).padding(horizontal = 8.dp, vertical = 3.dp)) {
+                                    Text(plan.badge, color = Color(0xFF6A4500), fontSize = 9.sp, fontWeight = FontWeight.ExtraBold)
+                                }
+                            }
+                        }
+                        Text(plan.description, color = Muted, fontSize = 12.sp)
+                        if (product?.trialDays != null) {
+                            Text("Teste grátis de ${product.trialDays} dias", color = Teal, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(price, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                        Text(plan.periodLabel, color = Muted, fontSize = 11.sp)
+                    }
+                }
+            }
+        }
+        if (status != null) {
+            Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF3E0))) {
+                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("ℹ️", modifier = Modifier.padding(end = 8.dp))
+                    Text(status, color = Color(0xFF6A5200), fontSize = 12.sp, lineHeight = 18.sp, modifier = Modifier.weight(1f))
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+        }
+        Button(
+            onClick = {
+                if (selectedProduct != null) onPurchase(selectedPlan) else onRefresh()
+            },
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+            shape = RoundedCornerShape(18.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Purple)
+        ) {
+            Text(
+                when {
+                    selectedProduct == null && !billingReady -> "Conectando à Google Play…"
+                    selectedProduct == null -> "Carregar planos novamente"
+                    hasTrial -> "Começar teste grátis"
+                    else -> "Assinar por $displayPrice${selectedPlan.periodLabel}"
+                },
+                fontWeight = FontWeight.Bold,
+                fontSize = 15.sp
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "Renova automaticamente. Cancele quando quiser na Google Play. O teste grátis é válido apenas para novos assinantes elegíveis.",
+            color = Muted, fontSize = 11.sp, lineHeight = 16.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(10.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+            TextButton(onClick = onRestore) { Text("Restaurar compra", color = Purple, fontSize = 12.sp) }
+            TextButton(onClick = { legalDoc = "terms" }) { Text("Termos", color = Muted, fontSize = 12.sp) }
+            TextButton(onClick = { legalDoc = "privacy" }) { Text("Privacidade", color = Muted, fontSize = 12.sp) }
+        }
+        if (debugBuild) {
+            TextButton(onClick = onDemoUnlock, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                Text("Ativar Premium (modo teste)", color = Muted, fontSize = 11.sp)
+            }
+        }
+        Spacer(Modifier.height(18.dp))
+    }
+
+    legalDoc?.let { doc ->
+        val terms = doc == "terms"
+        AlertDialog(
+            onDismissRequest = { legalDoc = null },
+            title = { Text(if (terms) "Termos de uso" else "Política de privacidade", fontWeight = FontWeight.Bold) },
+            text = {
+                Text(
+                    if (terms) {
+                        "A assinatura é cobrada pela Google Play e renova automaticamente ao fim de cada período. " +
+                            "O teste grátis de 7 dias é válido apenas para novos assinantes elegíveis. " +
+                            "Cancele quando quiser em Google Play → Pagamentos e assinaturas. " +
+                            "O acesso premium permanece até o fim do período já pago."
+                    } else {
+                        "Nesta versão, nome, interesses, leituras, favoritos, pontos e sequência ficam somente no seu aparelho. " +
+                            "Não usamos anúncios, rastreadores ou contas online. " +
+                            "As compras são processadas pela Google Play, que trata os dados de pagamento conforme a política do Google."
+                    },
+                    fontSize = 13.sp,
+                    lineHeight = 20.sp
+                )
+            },
+            confirmButton = { TextButton(onClick = { legalDoc = null }) { Text("Entendi") } },
+            dismissButton = {
+                TextButton(onClick = {
+                    openUrl(if (terms) TERMS_URL else PRIVACY_URL)
+                }) { Text("Ler completo") }
+            }
+        )
+    }
+}
+
+@Composable
+private fun PremiumBenefit(emoji: String, title: String, description: String) {
+    Row(Modifier.padding(bottom = 12.dp), verticalAlignment = Alignment.Top) {
+        Box(Modifier.size(38.dp).clip(CircleShape).background(Paper), contentAlignment = Alignment.Center) { Text(emoji, fontSize = 18.sp) }
+        Spacer(Modifier.width(12.dp))
+        Column {
+            Text(title, fontWeight = FontWeight.Bold, color = Ink, fontSize = 14.sp)
+            Text(description, color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
+        }
     }
 }

@@ -1,44 +1,103 @@
 # CurioMundo
 
-Aplicativo Android de conhecimentos gerais com artigos aprofundados, identidade visual roxa/turquesa, guias ilustrados e personalização por interesses.
+Aplicativo Android de curiosidades gerais com leitura diária, quizzes, progresso pessoal e assinatura premium processada pela Google Play.
 
-**Marca:** CurioMundo  
-**Slogan proposto:** Um mundo inteiro para descobrir.  
-**Direção visual:** personagens em estilo 3D cartoon para todas as idades; os ícones de emoji atuais são marcadores provisórios enquanto as ilustrações originais são produzidas.
+**Marca:** CurioMundo
+**Slogan:** Um mundo inteiro para descobrir.
+**Plataforma:** Android nativo com Kotlin e Jetpack Compose
+**Idioma:** Português brasileiro
 
-## Experiência atual de protótipo
-- Seleção inicial de interesses antes da etapa de perfil
-- Categorias como astronomia, ciência, animais, história, tecnologia, psicologia, corpo humano, oceanos, física e meio ambiente
-- Feed com priorização local de assuntos selecionados
-- Perfil local com nome, e-mail e interesses editáveis
-- Pesquisa, filtros e favoritos persistidos no aparelho
-- Fluxo de aprendizagem local: leitura concluída → quiz de três perguntas → resultado com explicação
-- Pontuação da meta diária (10 pontos por resposta correta), com limite de 30 pontos por quiz concluído
-- Progresso persistente no aparelho: artigos lidos, quizzes concluídos, sequência de dias e pontos do dia
-- Tela de progresso com calendário de consistência e conquistas por marcos de leitura, quizzes e variedade de categorias
-- Recompensas de quiz protegidas contra repetição para o mesmo artigo no protótipo local
-- Catálogo inicial com 10 artigos, incluindo quatro novos temas sobre comunicação das abelhas, buracos negros, salinidade dos oceanos e funcionamento do Wi-Fi
-- Leitor com introdução, seções detalhadas, pontos-chave e indicações de fontes para aprofundamento
-- Primeira seção de guias/personagens: Octo, Cosmo, Dino e Byte (ícones provisórios; artes 3D originais pendentes)
-- Interface em português brasileiro, Kotlin e Jetpack Compose
+## O que o app oferece
 
-## Arquitetura atual da experiência de aprendizagem
+- Catálogo com 16 curiosidades em temas como Espaço, Natureza, História, Tecnologia, Mente, Corpo humano, Oceanos, Mundo, Ciência e Cultura.
+- Curadoria inicial de interesses e feed personalizado.
+- Curiosidade do dia com rotação diária.
+- Leitor com introdução, seções detalhadas, pontos-chave, fontes para aprofundamento e compartilhamento.
+- Quiz de três perguntas por artigo com feedback imediato, explicação e pontos.
+- Meta diária de 30 pontos, sequência de dias ativos e histórico dos últimos sete dias.
+- Conquistas por leitura, quizzes, variedade de temas e dias consecutivos.
+- Busca, filtros por categoria e artigos salvos.
+- Tela de perfil com interesses editáveis e status da assinatura.
 
-A navegação é controlada por estado no Compose, preservando o protótipo existente. As telas de feed, leitura, quiz, resultado e progresso estão conectadas. Os dados de aprendizagem usam SharedPreferences local nesta fase; ainda não há Room, sincronização em nuvem ou validação de resultados no servidor. A meta diária é de 30 pontos e a pontuação é calculada localmente, portanto serve para prototipagem e não como mecanismo antifraude de produção.
+## Modelo de assinatura
 
-A refatoração em pacotes dedicados para navegação, dados, domínio e funcionalidades pode continuar incrementalmente, sem substituir o catálogo editorial já existente. O conteúdo do quiz atual é derivado dos pontos-chave dos artigos e deve ser revisado editorialmente antes de lançamento.
+O app usa **Google Play Billing** com uma assinatura e dois períodos:
 
-## Importante: autenticação ainda não conectada
-A tela de perfil atual é um protótipo local. Ela **não cria uma conta online**, não valida credenciais num servidor e não oferece login em vários dispositivos ou recuperação de senha. Não usar como sistema de autenticação de produção. A etapa seguinte é configurar um projeto de backend exclusivo para o CurioMundo, com autenticação, perfis e interesses protegidos por políticas de acesso. O projeto Supabase existente não deve ser reutilizado sem uma decisão explícita, pois já contém dados de outros produtos.
+| Plano | Product ID | Preço de referência | Período |
+| --- | --- | --- | --- |
+| Mensal | `curiomundo_premium_monthly` | R$ 19,90 | mensal |
+| Anual | `curiomundo_premium_annual` | R$ 149,90 | anual |
+
+- Teste grátis de 7 dias configurado como oferta na Play Console.
+- Os preços exibidos no app vêm da Google Play quando a loja responde; os valores de referência são usados apenas em builds de depuração.
+- A assinatura é reconhecida na inicialização do app, restaurada manualmente e confirmada após a compra.
+- Usuários gratuitos leem os artigos abertos e o artigo gratuito do dia. Artigos premium abrem a tela de assinatura.
+- Uma assinatura ativa libera todo o catálogo.
+
+### Conteúdo gratuito e premium
+
+- **Gratuitos:** 1, 2, 5, 8, 9, 11, 15 e 16.
+- **Premium:** 3, 4, 6, 7, 10, 12, 13 e 14.
+- O artigo do dia é sempre acessível para usuários gratuitos.
+
+### Antes de publicar comercialmente
+
+1. Criar os dois produtos de assinatura na Play Console com os IDs acima.
+2. Configurar a oferta de teste grátis de 7 dias para novos assinantes elegíveis.
+3. Revisar os preços e a comunicação de cobrança exibida na loja e no app.
+4. Validar `purchaseToken` no backend com a Google Play Developer API antes de liberar acesso em produção. O app atual confia no estado retornado pelo cliente, o que é suficiente para testes, mas não para proteção comercial completa.
+5. Publicar a política de privacidade e os termos de uso em URLs públicas e atualizar os links da tela premium.
+
+## Privacidade e dados
+
+Nesta versão, nome, interesses, artigos lidos, artigos salvos, quizzes, pontos e sequência ficam somente no aparelho, em `SharedPreferences`. Não há conta online, sincronização em nuvem, anúncios ou rastreamento.
+
+Textos legais de referência:
+
+- [`docs/privacy.md`](docs/privacy.md)
+- [`docs/terms.md`](docs/terms.md)
+
+Os documentos são modelos e devem ser revisados por responsável jurídico antes da publicação.
+
+## Estrutura do projeto
+
+```
+app/src/main/java/br/com/abelcrvg/curiosidade/
+├── MainActivity.kt          # estado, navegação, telas, conteúdo e persistência local
+└── billing/
+    └── BillingManager.kt    # integração com Google Play Billing
+```
+
+O catálogo editorial está embutido em `MainActivity.kt` nesta fase. A próxima evolução recomendada é separar conteúdo, dados e interface em módulos ou pacotes dedicados e mover o catálogo para um backend ou banco local versionado.
+
+## Compilação
+
+Requisitos: JDK 17 ou superior e Android SDK com a plataforma usada pelo projeto.
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot"
+$env:ANDROID_HOME = "C:\Users\<usuario>\AppData\Local\Android\Sdk"
+$env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
+
+gradle :app:assembleDebug
+```
+
+O APK de depuração é gerado em `app/build/outputs/apk/debug/`.
+
+Cada push para `main` também executa o workflow **Android APK** e publica o artefato `CurioMundo-debug-apk`.
+
+### Modo de teste do Premium
+
+Em builds de depuração (`BuildConfig.DEBUG`), a tela premium exibe o botão **Ativar Premium (modo teste)**. Ele libera o catálogo localmente sem cobrança e existe apenas para avaliação. Esse botão não aparece em builds de lançamento.
 
 ## Conteúdo editorial
-Os artigos atuais são exemplos iniciais ampliados para testar a experiência de leitura. As fontes são indicações editoriais e devem ser verificadas e vinculadas a referências específicas antes da publicação comercial. O conteúdo deve ser revisado para precisão, clareza e atualização.
 
-## Compilação do APK
-Cada push para a branch `main` inicia o workflow **Android APK**. Quando a execução terminar com sucesso, abra **Actions → Android APK** e baixe o artefato `CurioMundo-debug-apk`.
+Os artigos são textos educativos de referência. As fontes indicadas são sugestões editoriais e devem ser verificadas, atualizadas e vinculadas a referências específicas antes da publicação comercial. O conteúdo dos quizzes é derivado dos pontos-chave de cada artigo e deve passar por revisão editorial.
 
-O APK é uma versão de depuração para testes e instalação manual. A distribuição comercial na Google Play exige preparar a versão de lançamento, assinatura, política de privacidade, termos, classificação de conteúdo e demais requisitos da loja.
+## Próximos passos sugeridos
 
-## Monetização
-## Monetização planejada
-O modelo escolhido para avaliação é uma assinatura mensal de R$ 19,90 com 7 dias de teste gratuito, usando Google Play Billing. Nada disso está ativo no protótipo atual. Antes do lançamento, será necessário criar/configurar o produto e a oferta na Play Console, informar claramente a data da primeira cobrança e as regras de renovação/cancelamento, validar tokens de compra no backend e sincronizar o estado da assinatura com a Google Play Developer API. O backend Supabase será tratado em uma etapa posterior, em um projeto separado e somente após autorização.
+- Backend para validação de compras, sincronização de progresso e gestão de conta.
+- Notificações diárias opcionais.
+- Coleções temáticas e novos artigos com calendário editorial.
+- Ilustrações originais para substituir os emojis provisórios.
+- Testes instrumentados dos fluxos de compra, restauração e bloqueio de conteúdo.
