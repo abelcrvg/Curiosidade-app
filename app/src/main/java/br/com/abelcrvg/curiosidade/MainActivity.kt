@@ -116,6 +116,7 @@ data class Article(
     val sections: List<ArticleSection>,
     val takeaways: List<String>,
     val sources: List<String> = emptyList(),
+    val funFact: String = "",
     val premium: Boolean = false
 )
 data class QuizQuestion(val prompt: String, val options: List<String>, val answer: String)
